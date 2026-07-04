@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light only">
+<title>EcoConServ — Website Redesign Review Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#1e4634; --pine-deep:#132e22; --gold:#b98a2f; --gold-soft:#d9b96a;
+    --ivory:#faf7f0; --paper:#ffffff; --line:#e6dfd0; --ink:#1c2a22; --muted:#63715f;
+    --red:#a63d2f; --red-bg:#f9e9e5;
+    --amber:#b3701f; --amber-bg:#f9f1e2;
+    --olive:#7a6a1f; --olive-bg:#f6f1de;
+    --green:#2e7d54; --green-bg:#e5f1e9;
+    --blue:#2c5a82; --blue-bg:#e3ecf4;
+    --serif:'Fraunces',Georgia,serif; --sans:'Inter',-apple-system,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  @page{size:A4;margin:30mm 18mm 22mm}
+  html{background:#fff}
+  body{font-family:var(--sans);color:var(--ink);font-size:10.6pt;line-height:1.6;-webkit-font-smoothing:antialiased;background:var(--paper)}
+  h1,h2,h3{font-family:var(--serif);font-weight:600;color:var(--pine-deep)}
+  b,strong{font-weight:700}
+  code{font-family:'IBM Plex Mono',ui-monospace,monospace;background:var(--ivory);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:.92em;color:var(--pine-deep)}
+
+  /* ---- cover page ---- */
+  .cover{page-break-after:always}
+  .cover-top{display:flex;align-items:center;gap:14px;margin-top:2mm}
+  .cover-top .mk{width:52px;height:52px;border-radius:50%;background:var(--pine);color:var(--gold-soft);display:grid;place-items:center;font-family:var(--serif);font-size:24px;flex:none}
+  .cover-top .name{font-family:var(--serif);font-size:22px;color:var(--pine-deep);font-weight:600}
+  .cover-top .name small{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-top:2px}
+
+  .cover-mid{margin-top:26mm}
+  .cover-kicker{display:inline-flex;align-items:center;gap:10px;font-size:10.5pt;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:20px}
+  .cover-kicker::before{content:"";width:32px;height:1.5px;background:var(--gold)}
+  .cover h1{font-size:38pt;line-height:1.14;max-width:460pt;color:var(--pine-deep)}
+  .cover h1 em{font-style:italic;color:var(--gold)}
+  .cover p.lead{font-size:12.5pt;color:var(--muted);max-width:400pt;margin-top:22px;line-height:1.7}
+
+  .cover-meta{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px;margin-top:40px;max-width:440pt;border-top:1pt solid var(--line);padding-top:20px}
+  .cover-meta div b{display:block;font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:3px}
+  .cover-meta div span{font-size:11pt;color:var(--ink);font-weight:500}
+
+  .cover-bottom{margin-top:36mm;border-top:1.5pt solid var(--pine-deep);padding-top:14px;display:flex;justify-content:space-between;align-items:flex-end;font-size:9pt;color:var(--muted)}
+  .cover-bottom .conf{background:var(--pine-deep);color:var(--gold-soft);padding:5px 14px;border-radius:99px;font-size:8.5pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;flex:none}
+
+  /* ---- body content ---- */
+  .content{padding-top:0}
+  .doc-strip{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1pt solid var(--line);margin-bottom:22px}
+  .doc-strip .brand{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:600;font-size:12pt;color:var(--pine-deep)}
+  .doc-strip .brand .mk{width:20px;height:20px;border-radius:50%;background:var(--pine);color:var(--gold-soft);display:grid;place-items:center;font-family:var(--serif);font-size:10.5px}
+  .doc-strip .tag{font-size:8pt;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .exec{background:var(--ivory);border:1pt solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:26px;page-break-inside:avoid}
+  .exec h2{font-size:13pt;margin-bottom:8px}
+  .exec p{color:var(--ink);font-size:10.3pt}
+  .exec .stat-row{display:flex;gap:26px;margin-top:16px;flex-wrap:wrap}
+  .exec .stat-row div{min-width:90px}
+  .exec .stat-row b{display:block;font-family:var(--serif);font-size:20pt;color:var(--pine);line-height:1}
+  .exec .stat-row span{font-size:8.3pt;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+  .section{margin-top:30px;page-break-inside:avoid}
+  .section-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:9px;border-bottom:1.5pt solid var(--line)}
+  .section-head .tag{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:13px;flex:none;color:#fff}
+  .section-head h2{font-size:14.5pt}
+  .section-head .count{margin-left:auto;font-size:8.5pt;color:var(--muted);font-weight:600;background:var(--ivory);border:1pt solid var(--line);border-radius:99px;padding:3px 11px}
+
+  .item{display:flex;gap:13px;padding:13px 4px;border-bottom:0.75pt solid var(--line);page-break-inside:avoid}
+  .item:last-child{border-bottom:none}
+  .item .num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;font-weight:700;flex:none;margin-top:1px}
+  .item .body b.lead{color:var(--ink);font-weight:700}
+  .item .body p{color:var(--ink);font-size:10.2pt;margin-top:2px}
+  .item .body .why{display:inline-block;margin-top:6px;font-size:9.3pt;color:var(--muted);font-style:italic}
+  .item .body .ask{display:inline-block;margin-top:6px;font-size:9.5pt;font-weight:600}
+
+  .sec-red .tag{background:var(--red)} .sec-red .num{background:var(--red-bg);color:var(--red)} .sec-red .ask{color:var(--red)}
+  .sec-amber .tag{background:var(--amber)} .sec-amber .num{background:var(--amber-bg);color:var(--amber)} .sec-amber .ask{color:var(--amber)}
+  .sec-olive .tag{background:var(--olive)} .sec-olive .num{background:var(--olive-bg);color:var(--olive)} .sec-olive .ask{color:var(--olive)}
+  .sec-green .tag{background:var(--green)} .sec-green .num{background:var(--green-bg);color:var(--green)}
+  .sec-blue .tag{background:var(--blue)} .sec-blue .num{background:var(--blue-bg);color:var(--blue)}
+
+  .typo-grid{display:flex;flex-direction:column;gap:7px}
+  .typo-row{display:flex;align-items:baseline;gap:10px;padding:8px 12px;background:var(--ivory);border-radius:7px;font-size:9.7pt;page-break-inside:avoid}
+  .typo-row .where{margin-left:auto;font-size:8pt;color:var(--muted);white-space:nowrap;padding-left:12px}
+  .typo-row .wrong{color:var(--red);text-decoration:line-through;text-decoration-color:rgba(166,61,47,.5)}
+  .typo-row .right{color:var(--green);font-weight:700}
+  .typo-row .arrow{color:var(--muted)}
+
+  .sugg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sugg-card{background:var(--ivory);border:1pt solid var(--line);border-left:3pt solid var(--blue);border-radius:8px;padding:13px 15px;page-break-inside:avoid}
+  .sugg-card b{display:block;color:var(--pine-deep);font-size:10.2pt;margin-bottom:4px}
+  .sugg-card p{font-size:9.4pt;color:var(--muted)}
+
+  .closing{margin-top:34px;padding:20px 24px;background:var(--pine-deep);border-radius:10px;color:var(--ivory);page-break-inside:avoid}
+  .closing h3{color:var(--gold-soft);font-size:12.5pt;margin-bottom:8px}
+  .closing p{font-size:10pt;color:#d8dfd6;line-height:1.65}
+  .closing p+p{margin-top:8px}
+
+  strong.hl{color:var(--pine-deep)}
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="cover-top">
+    <div class="mk">E</div>
+    <div class="name">EcoConServ<small>Environmental Solutions</small></div>
+  </div>
+
+  <div class="cover-mid">
+    <div class="cover-kicker">Website Redesign Project</div>
+    <h1>Content review notes<br>&amp; <em>open decisions.</em></h1>
+    <p class="lead">A complete inventory of what was found while migrating ecoconserv.com to the new site — nothing was removed, but a number of items need your decision or a colleague's input before launch.</p>
+
+    <div class="cover-meta">
+      <div><b>Prepared for</b><span>Dr. Tarek Genena, President &amp; CEO</span></div>
+      <div><b>Prepared by</b><span>Website Redesign — Claude</span></div>
+      <div><b>Date</b><span>July 4, 2026</span></div>
+      <div><b>Source</b><span>Full crawl of ecoconserv.com — 37 pages</span></div>
+    </div>
+  </div>
+
+  <div class="cover-bottom">
+    <span>EcoConServ Environmental Solutions S.A.E. — 12 El-Saleh Ayoub St., Zamalek, Cairo</span>
+    <span class="conf">Internal · Confidential</span>
+  </div>
+</div>
+
+<!-- ============ CONTENT ============ -->
+<div class="content">
+
+  <div class="doc-strip">
+    <div class="brand"><span class="mk">E</span> EcoConServ</div>
+    <div class="tag">Website Redesign — Review Notes</div>
+  </div>
+
+  <div class="exec">
+    <h2>Executive summary</h2>
+    <p>The old site's content was fully migrated — every page, project, and word of copy is preserved in the new build. In the process, five categories of issues surfaced: one <strong class="hl">security matter</strong> that should be handled at launch, content gaps that need your input, a few stale facts that were refreshed pending your confirmation, minor typos silently corrected, and a set of suggestions worth considering.</p>
+    <div class="stat-row">
+      <div><b>37</b><span>Pages migrated</span></div>
+      <div><b>1</b><span>Security issue</span></div>
+      <div><b>5</b><span>Content gaps</span></div>
+      <div><b>4</b><span>Facts refreshed</span></div>
+      <div><b>7</b><span>Typos fixed</span></div>
+      <div><b>6</b><span>Suggestions</span></div>
+    </div>
+  </div>
+
+  <!-- SECTION 1 — SECURITY -->
+  <div class="section sec-red">
+    <div class="section-head"><span class="tag">⚠</span><h2>Security &amp; trust</h2><span class="count">Act before launch</span></div>
+    <div class="item">
+      <div class="num">1</div>
+      <div class="body">
+        <b class="lead">The old site was compromised at some point.</b>
+        <p>Its <code>sitemap.xml</code> contains 200 SEO-spam URLs (tax and adult-keyword spam, prefix <code>84b08bed_</code>) and zero real pages, and <code>robots.txt</code> still points search engines at it. The spam pages themselves are gone (404), but Google may still associate the domain with them. The site runs WordPress 5.3.2 (Dec 2019) with Revolution Slider 5.4.8.3 — a plugin with a long exploit history, and the likely entry point.</p>
+        <span class="ask">→ Action: ship a clean sitemap at launch, verify the domain in Google Search Console and request a recrawl, and fully decommission the old WordPress install — don't leave it reachable on any subdomain.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 — CONTENT GAPS -->
+  <div class="section sec-amber">
+    <div class="section-head"><span class="tag">?</span><h2>Content gaps — need your input</h2><span class="count">5 items</span></div>
+    <div class="item">
+      <div class="num">2</div>
+      <div class="body">
+        <b class="lead">Public Consultations page is empty.</b>
+        <p>The homepage prominently links (in Arabic + English) to an "Information Disclosure related to Public Consultations" page — but it has no documents or text at all. This is often a <strong class="hl">donor compliance requirement</strong> (World Bank/EBRD disclosure), so it shouldn't stay empty.</p>
+        <span class="ask">→ What should be published there?</span>
+      </div>
+    </div>
+    <div class="item">
+      <div class="num">3</div>
+      <div class="body">
+        <b class="lead">"Our Clients" and "Facts &amp; Figures" pages are completely empty</b> on the old site (heading only). The client logos exist only as an unlabeled strip on the homepage.
+        <span class="ask">→ Keep as pages (populated from homepage data) or drop them?</span>
+      </div>
+    </div>
+    <div class="item">
+      <div class="num">4</div>
+      <div class="body">
+        <b class="lead">Five client logos are unidentified</b> — generic files (Client1–5.png, unnamed.png) alongside named logos (UNDP, Shell, AAIB, EIB, Eni, JICA, UNOPS, GIZ, Siemens, TOTAL, NREA, Schlumberger). Project pages also cite World Bank, EBRD, IFC, AFD, AfDB, UNIDO and KfW as funders.
+        <span class="ask">→ Please name the unidentified logos so we can render them properly (ideally as crisp SVGs).</span>
+      </div>
+    </div>
+    <div class="item">
+      <div class="num">5</div>
+      <div class="body">
+        <b class="lead">Careers page lists 3 openings</b> (Business Development Manager, QA/QC Manager, Environmental Management Specialist) — posted years ago.
+        <span class="ask">→ Still open?</span>
+      </div>
+    </div>
+    <div class="item">
+      <div class="num">6</div>
+      <div class="body">
+        <b class="lead">News is dormant</b> — the newest item is from December 22, 2020. The new design shows dates, which makes this obvious.
+        <span class="ask">→ Send 2–3 recent projects or announcements to launch with, or we launch the section as "Projects &amp; News" so older items read as project references rather than stale news.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 — STALE FACTS -->
+  <div class="section sec-olive">
+    <div class="section-head"><span class="tag">↻</span><h2>Stale or inconsistent facts</h2><span class="count">Fixed — please verify</span></div>
+    <div class="item">
+      <div class="num">7</div>
+      <div class="body">
+        <b class="lead">"20 years of experience"</b> was written in 2019; the firm was founded in 1999, so it is now <strong class="hl">27 years</strong>. The new site says "Since 1999 / 27 years" — a phrasing that never goes stale.
+        <span class="ask">→ Please confirm.</span>
+      </div>
+    </div>
+    <div class="item">
+      <div class="num">8</div>
+      <div class="body">
+        <b class="lead">Footer copyright "© 2019"</b> updated to 2026, and will auto-update going forward.
+      </div>
+    </div>
+    <div class="item">
+      <div class="num">9</div>
+      <div class="body">
+        <b class="lead">Stat counters differ between pages:</b> Home shows 4 figures (300 ESIAs, 200 social/resettlement, 100 waste, 100 baseline); About shows 7 (adds 70 EHS audits, 70 training projects, 30 risk assessments). Both were kept as-is.
+        <span class="ask">→ Are these numbers still current in 2026? A good opportunity to update them upward.</span>
+      </div>
+    </div>
+    <div class="item">
+      <div class="num">10</div>
+      <div class="body">
+        <b class="lead">Sector naming was inconsistent</b> across menus, titles and URLs on the old site (e.g. "Waste Water &amp; Sanitation" vs "Water &amp; Wastewater"; "Industry &amp; Urban Development" lived at <code>/construction</code>; Agriculture at <code>/agriculture-2</code>). The new site uses one canonical name per sector with clean URLs, and preserves the old names in content.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 — TYPOS -->
+  <div class="section sec-green">
+    <div class="section-head"><span class="tag">✓</span><h2>Typos corrected in source copy</h2><span class="count">Originals preserved in content/</span></div>
+    <div class="typo-grid">
+      <div class="typo-row"><span class="wrong">Socio-Economic Reserach</span><span class="arrow">→</span><span class="right">Research</span><span class="where">What We Do</span></div>
+      <div class="typo-row"><span class="wrong">financed by the the World Bank</span><span class="arrow">→</span><span class="right">the World Bank</span><span class="where">News #5</span></div>
+      <div class="typo-row"><span class="wrong">TOTAL E7P Egypt</span><span class="arrow">→</span><span class="right">TOTAL E&amp;P Egypt</span><span class="where">More Projects</span></div>
+      <div class="typo-row"><span class="wrong">International Finance Cooperation (IFC)</span><span class="arrow">→</span><span class="right">Corporation</span><span class="where">Oil &amp; Gas, Infrastructure</span></div>
+      <div class="typo-row"><span class="wrong">a wide range clients</span><span class="arrow">→</span><span class="right">a wide range of clients</span><span class="where">Team page</span></div>
+      <div class="typo-row"><span class="wrong">complimented by</span><span class="arrow">→</span><span class="right">complemented by</span><span class="where">Team page</span></div>
+      <div class="typo-row"><span class="wrong">prepare and Environmental...</span><span class="arrow">→</span><span class="right">prepare an Environmental...</span><span class="where">Several Eni project blurbs</span></div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 — SUGGESTIONS -->
+  <div class="section sec-blue">
+    <div class="section-head"><span class="tag">✦</span><h2>Suggestions</h2><span class="count">Not yet built — for discussion</span></div>
+    <div class="sugg-grid">
+      <div class="sugg-card"><b>Add a real contact form</b><p>The old site has none — only a mailto link to the CEO's personal address. A form plus a general inbox (info@ecoconserv.com) looks more institutional and protects that address from scrapers.</p></div>
+      <div class="sugg-card"><b>Turn ~90 past projects into a filterable database</b><p>Currently buried as text lists across 9 sector pages. Filterable by sector, country, service and funder, this becomes the strongest credibility asset on the site — and is trivial to manage from the dashboard.</p></div>
+      <div class="sugg-card"><b>Arabic version</b><p>The only Arabic on the current site is the consultation notice. Given the Egypt/MENA client base, a proper Arabic version is worth considering — the new build is i18n-ready either way.</p></div>
+      <div class="sugg-card"><b>Real alt text &amp; SEO metadata</b><p>The old site has neither on any image or page. Both are included by default in the new build.</p></div>
+      <div class="sugg-card"><b>Confirm the ecoconserv.net split</b><p>The hero sends "Waste Management Services" traffic to the sister site. Preserved in the new designs — but please confirm ecoconserv.net is still alive and maintained, otherwise this is a dead-end call to action.</p></div>
+      <div class="sugg-card"><b>Replace stock photography</b><p>The old site's hero images are generic Unsplash stock. Real project photos — site visits, consultations, field work — would meaningfully strengthen credibility, and can be swapped in later from the dashboard.</p></div>
+    </div>
+  </div>
+
+  <div class="closing">
+    <h3>What we need from you</h3>
+    <p>Nothing here blocks progress on the build — the site and dashboard continue on schedule. But before launch we'll need your answers on items 2–6 (content gaps) and confirmation on items 7 and 9 (facts), plus a decision on which suggestions to fold into scope.</p>
+    <p>Send replies inline on this document or in our usual channel — whichever is easiest.</p>
+  </div>
+
+  <div style="margin-top:24px;padding-top:12px;border-top:0.75pt solid var(--line);display:flex;justify-content:space-between;font-size:8pt;color:var(--muted)">
+    <span>EcoConServ Environmental Solutions S.A.E. · 12 El-Saleh Ayoub St., Zamalek, Cairo</span>
+    <span style="color:var(--gold);font-weight:600">Internal · Confidential</span>
+  </div>
+
+</div>
+</body>
+</html>

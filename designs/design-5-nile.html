@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design 5 · Nile — EcoConServ Environmental Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#152c27; --teal:#1f4e46; --teal-deep:#14332e; --teal-abyss:#0f2723;
+    --gold:#c2a15a; --gold-soft:#dcc188; --reed:#6f8a6a;
+    --ivory:#f7f3ea; --ivory-2:#efe8d8; --sand:#faf7ef; --line:#e0d7c3;
+    --muted:#5f6f63; --white:#fffdf8;
+    --serif:'Fraunces',Georgia,serif; --sans:'Outfit',-apple-system,'Helvetica Neue',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);color:var(--ink);background:var(--ivory);line-height:1.65;font-weight:300;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4,.serif{font-family:var(--serif);font-weight:500;line-height:1.14}
+  img{max-width:100%}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 30px}
+
+  .kicker{font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:500;display:inline-flex;align-items:center;gap:16px}
+  .kicker::before{content:"";width:44px;height:1px;background:var(--gold)}
+
+  .btn{display:inline-flex;align-items:center;gap:11px;padding:15px 32px;font-size:13.5px;font-weight:500;letter-spacing:.05em;font-family:var(--sans);border:1px solid transparent;cursor:pointer;transition:.3s;border-radius:2px}
+  .btn-gold{background:var(--gold);color:var(--teal-deep)}
+  .btn-gold:hover{background:var(--gold-soft);transform:translateY(-2px)}
+  .btn-line{border-color:rgba(247,243,234,.4);color:var(--ivory)}
+  .btn-line:hover{border-color:var(--gold-soft);color:var(--gold-soft)}
+  .btn-dark-line{border-color:var(--teal);color:var(--teal);border-radius:2px}
+  .btn-dark-line:hover{background:var(--teal);color:var(--ivory)}
+
+  /* section heading with gold underline-draw */
+  .head-line{position:relative;display:inline-block;padding-bottom:14px}
+  .head-line::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-soft));transition:width 1.1s cubic-bezier(.22,1,.36,1)}
+  .in-view .head-line::after{width:88px}
+
+  /* reveal */
+  .rev{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.22,1,.36,1)}
+  .rev.in-view{opacity:1;transform:none}
+  .rev.d1{transition-delay:.08s}.rev.d2{transition-delay:.16s}.rev.d3{transition-delay:.24s}.rev.d4{transition-delay:.32s}
+
+  /* header */
+  header{position:sticky;top:0;z-index:60;background:rgba(247,243,234,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:82px}
+  .logo{display:flex;align-items:center;gap:13px}
+  .logo-mark{width:44px;height:44px;background:var(--teal-deep);color:var(--gold-soft);display:grid;place-items:center;border-radius:50%;font-family:var(--serif);font-size:20px;position:relative}
+  .logo-mark::after{content:"";position:absolute;inset:3px;border:1px solid rgba(220,193,136,.4);border-radius:50%}
+  .logo-type{font-family:var(--serif);font-size:22px;color:var(--teal-deep);letter-spacing:.01em}
+  .logo-type small{display:block;font-family:var(--sans);font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);font-weight:400;margin-top:1px}
+  nav.links{display:flex;gap:38px;font-size:14px;font-weight:400}
+  nav.links a{padding:6px 0;position:relative;transition:.2s;color:var(--ink)}
+  nav.links a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--gold);transition:width .3s}
+  nav.links a:hover{color:var(--teal)}
+  nav.links a:hover::after{width:100%}
+  .nav .btn{padding:11px 26px}
+  .burger{display:none;background:none;border:none;font-size:26px;color:var(--teal);cursor:pointer}
+  .mobile-menu{display:none;flex-direction:column;padding:10px 30px 24px;border-top:1px solid var(--line);background:var(--ivory)}
+  .mobile-menu.open{display:flex}
+  .mobile-menu a{padding:14px 0;font-size:16px;border-bottom:1px solid var(--line)}
+  .mobile-menu a:last-child{border:none}
+
+  /* hero */
+  .hero{position:relative;background:var(--teal-abyss);color:var(--ivory);overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:url('https://ecoconserv.com/wp-content/uploads/2019/09/bart-zimny-W5XTTLpk1-I-unsplash-e1569851968248.jpg') center/cover;opacity:.26}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(15,39,35,.95) 34%,rgba(20,51,46,.62))}
+  .hero-inner{position:relative;z-index:3;padding:128px 30px 108px;max-width:860px}
+  .hero .kicker{color:var(--gold-soft)}
+  .hero .kicker::before{background:var(--gold-soft)}
+  .hero h1{font-size:clamp(40px,5.6vw,70px);margin:30px 0 26px;font-weight:400;letter-spacing:-.01em}
+  .hero h1 em{font-style:italic;color:var(--gold-soft);font-weight:400}
+  .hero p{font-size:18px;max-width:580px;color:#d5ded7;margin-bottom:42px;font-weight:300}
+  .hero-ctas{display:flex;gap:16px;flex-wrap:wrap}
+  .hero-foot{position:relative;z-index:3;border-top:1px solid rgba(247,243,234,.18);padding:24px 30px;display:flex;gap:48px;flex-wrap:wrap;font-size:13px;color:#c3cec2;letter-spacing:.03em;font-weight:300}
+  .hero-foot b{color:var(--gold-soft);font-weight:500}
+  /* nile ripple */
+  .ripple{position:absolute;left:0;right:0;bottom:0;z-index:2;line-height:0;opacity:.5}
+  .ripple svg{width:100%;height:120px;display:block}
+  .ripple .w{fill:none;stroke:var(--gold-soft);stroke-width:1}
+  @keyframes drift{to{transform:translateX(-120px)}}
+  .ripple .w1{animation:drift 14s linear infinite}
+  .ripple .w2{animation:drift 22s linear infinite;opacity:.5}
+  .ripple .w3{animation:drift 30s linear infinite;opacity:.3}
+
+  /* logos */
+  .logos{padding:60px 30px;border-bottom:1px solid var(--line)}
+  .logos p{text-align:center;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:34px;font-weight:400}
+  .marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .marquee-track{display:flex;gap:70px;align-items:center;width:max-content;animation:mq 40s linear infinite}
+  .marquee-track img{height:38px;width:auto;filter:grayscale(1) opacity(.55);transition:.3s;mix-blend-mode:multiply}
+  .marquee-track img:hover{filter:none;opacity:1}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  section{padding:112px 0}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:34px;margin-bottom:64px;flex-wrap:wrap}
+  .sec-head h2{font-size:clamp(30px,3.8vw,48px);max-width:600px;margin-top:22px;font-weight:400}
+  .sec-head h2 em{font-style:italic;color:var(--teal);font-weight:400}
+
+  /* about + stats */
+  .about-lead{max-width:660px;color:var(--muted);margin-bottom:70px;font-size:16.5px}
+  .stats{background:var(--teal-deep);color:var(--ivory);position:relative;overflow:hidden}
+  .stats::before{content:"";position:absolute;top:-40%;right:-10%;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(194,161,90,.14),transparent 68%)}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(247,243,234,.14);position:relative;z-index:2}
+  .stat{background:var(--teal-deep);padding:14px 30px 6px}
+  .stat b{font-family:var(--serif);font-size:clamp(46px,5vw,66px);font-weight:400;color:var(--gold-soft);display:block;line-height:1}
+  .stat b .plus{color:var(--gold)}
+  .stat p{font-size:13.5px;color:#c1ccc0;margin-top:12px;font-weight:300}
+  .stat-cap{text-align:center;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--reed);margin-bottom:40px;position:relative;z-index:2}
+
+  /* services */
+  .svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  .svc{background:var(--sand);padding:40px 34px;transition:.35s;position:relative}
+  .svc::before{content:"";position:absolute;top:0;left:0;width:0;height:2px;background:var(--gold);transition:width .4s}
+  .svc:hover{background:var(--white)}
+  .svc:hover::before{width:100%}
+  .svc .num{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:17px}
+  .svc h3{font-size:20px;margin:14px 0 12px;font-weight:500}
+  .svc p{font-size:13.5px;color:var(--muted);font-weight:300}
+
+  /* sectors */
+  .sectors{background:var(--teal-abyss);color:var(--ivory);position:relative;overflow:hidden}
+  .sectors .kicker{color:var(--gold-soft)}.sectors .kicker::before{background:var(--gold-soft)}
+  .sector-list{border-top:1px solid rgba(247,243,234,.16)}
+  .sector-row{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:24px;padding:26px 10px;border-bottom:1px solid rgba(247,243,234,.16);transition:.3s;cursor:pointer}
+  .sector-row:hover{background:rgba(247,243,234,.05);padding-left:26px}
+  .sector-row .idx{font-family:var(--serif);font-style:italic;color:var(--gold-soft);font-size:18px}
+  .sector-row h3{font-size:clamp(20px,2.5vw,29px);font-weight:400}
+  .sector-row:hover h3{color:var(--gold-soft)}
+  .sector-row .arrow{color:var(--gold-soft);font-size:20px;transition:.3s}
+  .sector-row:hover .arrow{transform:translateX(8px)}
+
+  /* reach */
+  .reach-grid{display:grid;grid-template-columns:1fr 1fr;gap:76px;align-items:start}
+  .reach-copy h2{font-size:clamp(30px,3.8vw,46px);margin-top:22px;font-weight:400}
+  .reach-copy h2 em{font-style:italic;color:var(--teal)}
+  .reach-copy p{color:var(--muted);margin:24px 0 34px;max-width:450px;font-size:16px}
+  .big-num{font-family:var(--serif);font-size:clamp(76px,9vw,120px);color:var(--teal);line-height:.95;font-weight:400}
+  .big-num .plus{color:var(--gold)}
+  .big-num em{font-size:.28em;color:var(--muted);font-style:italic;display:block;margin-top:10px;font-family:var(--serif)}
+  .countries{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 24px;font-size:14.5px;font-weight:300}
+  .countries div{padding:11px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+  .countries div::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);flex:none}
+  .hq{margin-top:30px;padding:22px 26px;background:var(--sand);border-left:2px solid var(--gold);font-size:14.5px;font-weight:300}
+  .hq b{font-weight:500;color:var(--teal)}
+
+  /* news */
+  .news{background:var(--ivory-2);border-block:1px solid var(--line)}
+  .news-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:30px}
+  .card{background:var(--sand);border:1px solid var(--line);display:flex;flex-direction:column;transition:.35s}
+  .card:hover{transform:translateY(-6px);box-shadow:0 26px 50px -26px rgba(20,51,46,.4)}
+  .card .thumb{aspect-ratio:16/9;background:var(--teal) url('https://ecoconserv.com/wp-content/uploads/2020/12/Picture15.png') center/cover}
+  .card.c2 .thumb{background-image:url('https://ecoconserv.com/wp-content/uploads/2020/11/Picture14.png')}
+  .card .body{padding:28px 30px 32px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .card .meta{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:500}
+  .card h3{font-size:20px;font-weight:500}
+  .card p{font-size:13.5px;color:var(--muted);flex:1;font-weight:300}
+  .card .more{font-size:13px;font-weight:500;color:var(--teal)}
+  .news-side{display:flex;flex-direction:column;gap:30px}
+  .mini{background:var(--sand);border:1px solid var(--line);padding:24px 26px;transition:.3s;border-left:2px solid transparent}
+  .mini:hover{border-left-color:var(--gold)}
+  .mini .meta{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:500}
+  .mini h4{font-family:var(--serif);font-size:17px;margin-top:10px;font-weight:500}
+
+  /* consultation - elegant nile banner */
+  .consult{background:var(--teal-deep);color:var(--ivory);text-align:center;position:relative;overflow:hidden}
+  .consult .ripple{opacity:.32}
+  .consult-inner{position:relative;z-index:3;padding:20px 0}
+  .consult .ornament{color:var(--gold-soft);font-size:22px;letter-spacing:.5em;margin-bottom:26px;opacity:.85}
+  .consult .ar{font-size:clamp(26px,3.8vw,44px);font-family:var(--serif);direction:rtl;margin-bottom:16px;line-height:1.5;font-weight:400}
+  .consult .en{font-size:12.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:40px;font-weight:400}
+  .consult .btn{border:1px solid var(--gold-soft);color:var(--gold-soft)}
+  .consult .btn:hover{background:var(--gold-soft);color:var(--teal-deep)}
+
+  /* footer */
+  footer{background:var(--teal-abyss);color:#b3c1b5;font-size:14px;font-weight:300}
+  .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:48px;padding:80px 30px 54px}
+  footer h5{color:var(--ivory);font-size:11px;letter-spacing:.24em;text-transform:uppercase;margin-bottom:20px;font-weight:400}
+  footer a{display:block;padding:6px 0;transition:.2s}
+  footer a:hover{color:var(--gold-soft)}
+  .foot-brand .logo-type{color:var(--ivory)}
+  .foot-brand p{margin-top:18px;max-width:310px;font-size:13.5px;color:#a4b3a6}
+  .foot-bottom{border-top:1px solid rgba(247,243,234,.13);padding:26px 30px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px}
+
+  @media(max-width:960px){
+    .stats-grid{grid-template-columns:repeat(2,1fr)}.stat{padding:26px 30px 18px}
+    .svc-grid{grid-template-columns:repeat(2,1fr)}
+    .news-grid{grid-template-columns:1fr 1fr}.card.c1{grid-column:1/-1}
+    .reach-grid{grid-template-columns:1fr;gap:52px}
+    .foot-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:880px){
+    nav.links,.nav .btn{display:none}
+    .burger{display:block}
+  }
+  @media(max-width:680px){
+    .hero-inner{padding:88px 30px 76px}
+    .svc-grid{grid-template-columns:1fr}
+    .news-grid{grid-template-columns:1fr}
+    .countries{grid-template-columns:repeat(2,1fr)}
+    section{padding:76px 0}
+    .stats-grid{grid-template-columns:1fr 1fr}
+    .foot-grid{grid-template-columns:1fr}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .rev{opacity:1;transform:none}
+    .head-line::after{width:88px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#">
+      <div class="logo-mark">E</div>
+      <div class="logo-type">EcoConServ<small>Environmental Solutions</small></div>
+    </a>
+    <nav class="links">
+      <a href="#about">About</a><a href="#services">What We Do</a><a href="#sectors">Sectors</a><a href="#news">News</a><a href="#">Careers</a>
+    </nav>
+    <a class="btn btn-gold" href="#contact">Contact Us</a>
+    <button class="burger" aria-label="Menu" onclick="document.querySelector('.mobile-menu').classList.toggle('open')">☰</button>
+  </div>
+  <div class="mobile-menu">
+    <a href="#about">About</a><a href="#services">What We Do</a><a href="#sectors">Sectors</a><a href="#news">News</a><a href="#">Careers</a><a href="#contact">Contact</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap hero-inner">
+    <div class="kicker">Cairo · Since 1999</div>
+    <h1>Environmental solutions for the projects that <em>shape development.</em></h1>
+    <p>High quality and cost effective environmental &amp; social consultancy for internationally funded development and infrastructure projects — flowing from Cairo across the Middle East &amp; Africa.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-gold" href="#services">For Consultancy Services</a>
+      <a class="btn btn-line" href="http://ecoconserv.net" target="_blank" rel="noopener">For Waste Management Services ↗</a>
+    </div>
+  </div>
+  <div class="ripple" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path class="w w1" d="M-120,60 Q0,30 120,60 T360,60 T600,60 T840,60 T1080,60 T1320,60 T1560,60"/>
+      <path class="w w2" d="M-120,78 Q0,52 120,78 T360,78 T600,78 T840,78 T1080,78 T1320,78 T1560,78"/>
+      <path class="w w3" d="M-120,44 Q0,72 120,44 T360,44 T600,44 T840,44 T1080,44 T1320,44 T1560,44"/>
+    </svg>
+  </div>
+  <div class="wrap hero-foot">
+    <span><b>27 years</b> of experience</span>
+    <span><b>21+</b> countries</span>
+    <span><b>800+</b> completed assignments</span>
+    <span>Trusted by the <b>World Bank, EBRD, JICA, UNDP</b> &amp; more</span>
+  </div>
+</div>
+
+<div class="logos">
+  <div class="wrap">
+    <p>Clients &amp; funding partners</p>
+  </div>
+  <div class="marquee">
+    <div class="marquee-track">
+      <img src="https://ecoconserv.com/wp-content/uploads/2019/09/UNDP.png" alt="UNDP"><img src="https://ecoconserv.com/wp-content/uploads/2019/09/JICA.png" alt="JICA"><img src="https://ecoconserv.com/wp-content/uploads/2019/09/GIZ.png" alt="GIZ"><img src="https://ecoconserv.com/wp-content/uploads/2019/09/UNOPS.png" alt="UNOPS"><img src="https://ecoconserv.com/wp-content/uploads/2019/09/EIB.gif" alt="European Investment Bank"><img src="https://ecoconserv.com/wp-content/uploads/2019/09/Schell.png" alt="Shell"><img src="https://ecoconserv.com/wp-content/uploads/2019/09/eni.png" alt="Eni"><img src="https://ecoconserv.com/wp-content/uploads/2019/09/TOTAL.png" alt="TOTAL"><img src="https://ecoconserv.com/wp-content/uploads/2019/09/SIEMENS.png" alt="Siemens"><img src="https://ecoconserv.com/wp-content/uploads/2019/09/Schlumberger.png" alt="Schlumberger">
+      <img src="https://ecoconserv.com/wp-content/uploads/2019/09/UNDP.png" alt=""><img src="https://ecoconserv.com/wp-content/uploads/2019/09/JICA.png" alt=""><img src="https://ecoconserv.com/wp-content/uploads/2019/09/GIZ.png" alt=""><img src="https://ecoconserv.com/wp-content/uploads/2019/09/UNOPS.png" alt=""><img src="https://ecoconserv.com/wp-content/uploads/2019/09/EIB.gif" alt=""><img src="https://ecoconserv.com/wp-content/uploads/2019/09/Schell.png" alt=""><img src="https://ecoconserv.com/wp-content/uploads/2019/09/eni.png" alt=""><img src="https://ecoconserv.com/wp-content/uploads/2019/09/TOTAL.png" alt=""><img src="https://ecoconserv.com/wp-content/uploads/2019/09/SIEMENS.png" alt=""><img src="https://ecoconserv.com/wp-content/uploads/2019/09/Schlumberger.png" alt="">
+    </div>
+  </div>
+</div>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="rev">
+        <div class="kicker">Our Work</div>
+        <h2 class="head-line">Founded in 1999. <em>Trusted</em> across the region ever since.</h2>
+      </div>
+      <a class="btn btn-dark-line rev d1" href="#">About EcoConServ</a>
+    </div>
+    <p class="about-lead rev">EcoConServ Environmental Solutions is a leading environmental consultancy firm providing high quality and cost effective environmental and development assistance to a wide range of national and international clients — collaborating with reputable local and international firms to deliver sound, sustainable solutions.</p>
+  </div>
+  <div class="stats">
+    <div class="wrap" style="padding-top:78px;padding-bottom:78px">
+      <div class="stat-cap rev">Our track record since 1999</div>
+      <div class="stats-grid">
+        <div class="stat rev"><b data-count="300">0</b><p>Environmental &amp; Social Impact Assessments</p></div>
+        <div class="stat rev d1"><b data-count="200">0</b><p>Social &amp; Resettlement Consultancies</p></div>
+        <div class="stat rev d2"><b data-count="100">0</b><p>Integrated Waste Management Assignments</p></div>
+        <div class="stat rev d3"><b data-count="100">0</b><p>Environmental &amp; Social Baseline Studies</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="rev">
+        <div class="kicker">Our Services</div>
+        <h2 class="head-line">Nine disciplines. <em>One</em> standard of rigour.</h2>
+      </div>
+      <a class="btn btn-dark-line rev d1" href="#">All services</a>
+    </div>
+    <div class="svc-grid">
+      <div class="svc rev"><div class="num">01</div><h3>Environmental Consultancy</h3><p>ESIA, SEA &amp; PESIA studies, management systems &amp; plans, baseline surveys, modelling, Equator Principles compliance, quantitative risk assessment.</p></div>
+      <div class="svc rev d1"><div class="num">02</div><h3>Due Diligence &amp; Audits</h3><p>Environmental &amp; social due diligence, EHS audits, social performance, waste and industrial audits, compliance &amp; liability audits.</p></div>
+      <div class="svc rev d2"><div class="num">03</div><h3>Water Resources &amp; Quality</h3><p>Water supply &amp; wastewater treatment, integrated resources planning, wetlands systems, irrigation reuse, groundwater pollution control.</p></div>
+      <div class="svc rev"><div class="num">04</div><h3>Industrial Pollution Control</h3><p>Pollution prevention &amp; waste minimization, remediation engineering, process design, equipment evaluation, hazardous materials.</p></div>
+      <div class="svc rev d1"><div class="num">05</div><h3>Climate Change &amp; Sustainability</h3><p>Clean Development Mechanism, GHG assessments, carbon footprint assessments, sustainability reporting.</p></div>
+      <div class="svc rev d2"><div class="num">06</div><h3>Social Development</h3><p>Socio-economic research, RPF &amp; RAP resettlement planning, social impact assessment, stakeholder engagement, public consultation, CSR.</p></div>
+      <div class="svc rev"><div class="num">07</div><h3>Solid &amp; Hazardous Waste</h3><p>Integrated waste management planning, characterization studies, facility design, recycling &amp; composting, landfill feasibility.</p></div>
+      <div class="svc rev d1"><div class="num">08</div><h3>Capacity Building</h3><p>M&amp;E for development projects, environmental profiles &amp; action plans, institutional capacity building, E&amp;S performance training.</p></div>
+      <div class="svc rev d2"><div class="num">09</div><h3>Tourism &amp; Coastal Zones</h3><p>Marine assessments, sustainable tourism strategy, protected area management, coastal erosion studies, marina &amp; harbor EIA.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="sectors" class="sectors">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="rev">
+        <div class="kicker">Our Sectors</div>
+        <h2 class="head-line" style="color:var(--ivory)">Specialized expertise, <em style="color:var(--gold-soft)">sector by sector.</em></h2>
+      </div>
+    </div>
+    <div class="sector-list">
+      <div class="sector-row rev"><span class="idx">i.</span><h3>Oil &amp; Gas</h3><span class="arrow">→</span></div>
+      <div class="sector-row rev"><span class="idx">ii.</span><h3>Electricity &amp; Power</h3><span class="arrow">→</span></div>
+      <div class="sector-row rev"><span class="idx">iii.</span><h3>Waste Management</h3><span class="arrow">→</span></div>
+      <div class="sector-row rev"><span class="idx">iv.</span><h3>Water &amp; Wastewater</h3><span class="arrow">→</span></div>
+      <div class="sector-row rev"><span class="idx">v.</span><h3>Infrastructure &amp; Transportation</h3><span class="arrow">→</span></div>
+      <div class="sector-row rev"><span class="idx">vi.</span><h3>Industry &amp; Urban Development</h3><span class="arrow">→</span></div>
+      <div class="sector-row rev"><span class="idx">vii.</span><h3>Agriculture</h3><span class="arrow">→</span></div>
+      <div class="sector-row rev"><span class="idx">viii.</span><h3>Tourism &amp; Coastal Zone Management</h3><span class="arrow">→</span></div>
+      <div class="sector-row rev"><span class="idx">ix.</span><h3>More Projects</h3><span class="arrow">→</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reach-grid">
+    <div class="reach-copy rev">
+      <div class="kicker">Global Reach</div>
+      <h2 class="head-line">Regional roots,<br><em>international</em> standards.</h2>
+      <p>Our team of specialized experts and technical consultants relies on extensive regional and international experience — delivering for governments, DFIs and private clients across the Middle East and Africa.</p>
+      <div class="big-num">21<span class="plus">+</span><em>countries — and counting</em></div>
+    </div>
+    <div class="rev d1">
+      <div class="countries">
+        <div>Algeria</div><div>Afghanistan</div><div>Ethiopia</div><div>Ghana</div><div>Iran</div><div>Iraq</div><div>Jordan</div><div>Kuwait</div><div>Lebanon</div><div>Libya</div><div>Malawi</div><div>Nigeria</div><div>Pakistan</div><div>Palestine</div><div>Saudi Arabia</div><div>Sudan</div><div>Syria</div><div>Tanzania</div><div>Tunisia</div><div>Yemen</div><div>Egypt</div>
+      </div>
+      <div class="hq"><b>Headquarters:</b> 12 El-Saleh Ayoub Street, Zamalek, Cairo, Egypt</div>
+    </div>
+  </div>
+</section>
+
+<section id="news" class="news">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="rev">
+        <div class="kicker">News &amp; Projects</div>
+        <h2 class="head-line">Recent <em>awards</em> &amp; announcements</h2>
+      </div>
+      <a class="btn btn-dark-line rev d1" href="#">All news</a>
+    </div>
+    <div class="news-grid">
+      <div class="card c1 rev">
+        <div class="thumb"></div>
+        <div class="body">
+          <div class="meta">Dec 22, 2020 · ESDD · FMO</div>
+          <h3 class="serif">Environmental &amp; Social Due Diligence of a chemicals manufacturer in Egypt</h3>
+          <p>Awarded the contract to prepare an ESDD assessment of a manufacturer of solvent-based and water-based resins in Egypt, funded by FMO.</p>
+          <span class="more">Read more →</span>
+        </div>
+      </div>
+      <div class="card c2 rev d1">
+        <div class="thumb"></div>
+        <div class="body">
+          <div class="meta">Nov 24, 2020 · ESIA · EBRD</div>
+          <h3 class="serif">ESIA for Abo Qir Metro Project in Alexandria</h3>
+          <span class="more">Read more →</span>
+        </div>
+      </div>
+      <div class="news-side rev d2">
+        <div class="mini"><div class="meta">Sep 10, 2020 · GASCO</div><h4>ESIA for Natural Gas Pipelines &amp; Western Desert Gas Complex Extension</h4></div>
+        <div class="mini"><div class="meta">Jul 28, 2020 · ESBA</div><h4>New Refinery &amp; Petrochemical Complex in New Al Alamein Industrial City</h4></div>
+        <div class="mini"><div class="meta">Jul 26, 2020 · World Bank</div><h4>Naghlu Hydropower Rehabilitation Project in Afghanistan</h4></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="consult" style="padding-top:0">
+  <div class="ripple" aria-hidden="true" style="top:0;bottom:auto;transform:rotate(180deg)">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path class="w w1" d="M-120,60 Q0,30 120,60 T360,60 T600,60 T840,60 T1080,60 T1320,60 T1560,60"/>
+      <path class="w w2" d="M-120,78 Q0,52 120,78 T360,78 T600,78 T840,78 T1080,78 T1320,78 T1560,78"/>
+    </svg>
+  </div>
+  <div class="wrap consult-inner" style="padding-top:104px;padding-bottom:104px">
+    <div class="ornament rev">✦ ✦ ✦</div>
+    <div class="ar rev d1">الإفصاح عن المعلومات المتعلقة بجلسة التشاور العام</div>
+    <div class="en rev d1">— Information Disclosure related to Public Consultations —</div>
+    <a class="btn rev d2" href="#">معلومات إضافية · Additional Information</a>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <div class="logo" style="align-items:flex-start">
+        <div class="logo-mark">E</div>
+        <div class="logo-type">EcoConServ<small style="color:#8ba095">Environmental Solutions</small></div>
+      </div>
+      <p>High quality and cost effective environmental solutions for internationally funded development and infrastructure projects, since 1999.</p>
+    </div>
+    <div>
+      <h5>Company</h5>
+      <a href="#">About</a><a href="#">What We Do</a><a href="#">News</a><a href="#">Careers</a><a href="#">Public Consultations</a>
+    </div>
+    <div>
+      <h5>Contact</h5>
+      <a>12 El-Saleh Ayoub St., 10th floor, Zamalek 11211, Cairo, Egypt</a>
+      <a href="tel:+20227359078">(+202) 2735 90 78</a>
+      <a href="tel:+20227364818">(+202) 2736 48 18</a>
+      <a href="mailto:genena@ecoconserv.com">genena@ecoconserv.com</a>
+    </div>
+    <div>
+      <h5>Elsewhere</h5>
+      <a href="https://www.facebook.com/EcoConServ/">Facebook</a>
+      <a href="https://www.linkedin.com/company/ecoconserv-environmental-solutions/">LinkedIn</a>
+      <a href="http://www.ecoconserv.net">Waste Management Services ↗</a>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 EcoConServ Environmental Solutions S.A.E. All rights reserved.</span>
+    <span><a href="#" style="display:inline">Privacy Policy</a> · <a href="#" style="display:inline">Legal &amp; Registration</a> · CR 4941 · VAT 200-192-868</span>
+  </div>
+</footer>
+
+<script>
+  // scroll reveal + heading underline draw
+  const revObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){e.target.classList.add('in-view');revObserver.unobserve(e.target);}
+    });
+  },{threshold:.14,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rev,.sec-head>div,.reach-copy').forEach(function(el){revObserver.observe(el);});
+
+  // animated counters
+  const countObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting)return;
+      const el=e.target,target=+el.dataset.count,dur=1500,start=performance.now();
+      (function frame(now){
+        const p=Math.min((now-start)/dur,1);
+        el.childNodes[0].nodeValue=Math.round(target*(1-Math.pow(1-p,3)));
+        if(p<1)requestAnimationFrame(frame);
+        else el.insertAdjacentHTML('beforeend','<span class="plus">+</span>');
+      })(start);
+      countObserver.unobserve(el);
+    });
+  },{threshold:.6});
+  document.querySelectorAll('[data-count]').forEach(function(el){countObserver.observe(el);});
+</script>
+</body>
+</html>

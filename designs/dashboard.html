@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoConServ Admin — Content Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#1e4634; --pine-deep:#132e22; --pine-soft:#2a5a44; --gold:#b98a2f; --gold-soft:#d9b96a;
+    --ivory:#faf7f0; --paper:#ffffff; --line:#e6dfd0; --ink:#1c2a22; --muted:#6b7a6f;
+    --ok:#2e7d54; --warn:#b3701f; --danger:#a63d2f;
+    --serif:'Fraunces',Georgia,serif; --sans:'Inter',-apple-system,sans-serif;
+    --r:12px; --shadow:0 10px 30px -18px rgba(19,46,34,.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  /* every inline icon self-centers regardless of context — kills the inline-svg
+     baseline gap that otherwise nudges icons a couple px off from adjacent text */
+  [data-icon]{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}
+  [data-icon] svg{display:block}
+  body{font-family:var(--sans);background:var(--ivory);color:var(--ink);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font-family:var(--sans);cursor:pointer}
+
+  .app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+
+  /* sidebar */
+  aside{background:var(--pine-deep);color:#cfdacd;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .side-brand{display:flex;align-items:center;gap:11px;padding:20px 20px 18px;border-bottom:1px solid rgba(250,247,240,.12)}
+  .side-brand .mk{width:34px;height:34px;border-radius:50%;background:var(--pine);color:var(--gold-soft);display:grid;place-items:center;font-family:var(--serif);font-size:16px;flex:none}
+  .side-brand b{color:var(--ivory);font-size:15px;display:block;line-height:1.2}
+  .side-brand small{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8fa393}
+  .side-group{padding:16px 12px 4px}
+  .side-group h6{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7d907f;padding:0 10px 8px}
+  .side-link{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;font-size:13.5px;font-weight:500;color:#cfdacd;width:100%;background:none;border:none;text-align:left;transition:.18s;margin-bottom:2px}
+  .side-link:hover{background:rgba(250,247,240,.08);color:var(--ivory)}
+  .side-link.active{background:var(--pine);color:var(--ivory)}
+  .side-link.active .ic{color:var(--gold-soft)}
+  .side-link .ic{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;color:#8fa393;flex:none}
+  .side-link .badge{margin-left:auto;background:var(--gold);color:var(--pine-deep);font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 8px}
+  .side-foot{margin-top:auto;padding:16px 20px;border-top:1px solid rgba(250,247,240,.12);display:flex;align-items:center;gap:10px}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--pine-deep);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+  .side-foot small{color:#8fa393;display:block;font-size:11px}
+  .logout-btn{flex:none;background:none;border:1px solid rgba(250,247,240,.16);color:#9cae9d;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;transition:.18s}
+  .logout-btn:hover{background:rgba(166,61,47,.16);border-color:rgba(166,61,47,.4);color:#e8a89e}
+
+  /* main */
+  main{padding:0 36px 60px;min-width:0}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0 20px;border-bottom:1px solid var(--line);margin-bottom:28px;flex-wrap:wrap}
+  .topbar h1{font-family:var(--serif);font-size:26px;font-weight:600}
+  .topbar p{color:var(--muted);font-size:13px;margin-top:2px}
+  .top-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:9px;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--paper);transition:.2s}
+  .btn:hover{border-color:var(--pine)}
+  .btn.primary{background:var(--pine);border-color:var(--pine);color:var(--ivory)}
+  .btn.primary:hover{background:var(--pine-soft)}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+
+  .grid{display:grid;gap:18px}
+  .cols-4{grid-template-columns:repeat(4,1fr)}
+  .cols-3{grid-template-columns:repeat(3,1fr)}
+  .cols-2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  .card .hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .card .hd h3{font-size:14px;font-weight:600}
+  .card .hd a{font-size:12.5px;color:var(--gold);font-weight:600}
+  .card .bd{padding:20px}
+
+  .kpi{padding:20px}
+  .kpi .lbl{font-size:12px;color:var(--muted);font-weight:500}
+  .kpi b{font-family:var(--serif);font-size:34px;font-weight:600;color:var(--pine);display:block;margin-top:6px}
+  .kpi .sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .kpi .sub.up{color:var(--ok)}
+
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap}
+  .pill.pub{background:#e5f1e9;color:var(--ok)}
+  .pill.draft{background:#f4ead7;color:var(--warn)}
+  .pill.attn{background:#f6e3df;color:var(--danger)}
+  .pill.sector{background:var(--ivory);border:1px solid var(--line);color:var(--muted);font-weight:500}
+  .pill.st-new{background:#f4ead7;color:var(--warn)}
+  .pill.st-progress{background:#e3ecf4;color:#2c5a82}
+  .pill.st-replied{background:#e5f1e9;color:var(--ok)}
+  .pill.st-closed{background:#eceae4;color:var(--muted)}
+  tr.unread td .t::before{content:"●";color:var(--gold);font-size:9px;margin-right:7px;vertical-align:2px}
+  .note{background:var(--ivory);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:10px}
+  .note small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
+  .msg-box{background:var(--ivory);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:14px;line-height:1.7}
+  .meta-row{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:18px;font-size:13px}
+  .meta-row b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
+  /* custom dropdown (replaces native <select> for consistent cross-browser styling) */
+  .dd{position:relative;flex:none}
+  .dd.full{display:block;width:100%;flex:none}
+  .dd-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:150px;height:40px;border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:0 13px;font-family:var(--sans);font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer;transition:.18s;width:100%}
+  .dd-btn:hover{border-color:var(--pine)}
+  .dd.open .dd-btn{border-color:var(--pine);box-shadow:0 0 0 3px rgba(30,70,52,.12)}
+  .dd-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dd-chev{flex:none;display:inline-flex;align-items:center;justify-content:center;line-height:0;color:var(--muted);transition:transform .18s}
+  .dd-chev svg{display:block}
+  .dd.open .dd-chev{transform:rotate(180deg);color:var(--pine)}
+  /* chevron lives inside the pill itself (same pill, same status color) instead of
+     floating next to it as a separate gray glyph */
+  .pill .dd-chev{color:inherit;margin-left:1px}
+  .dd.open .pill .dd-chev{color:inherit}
+  .dd-menu{position:absolute;top:calc(100% + 6px);left:0;min-width:100%;max-height:280px;overflow-y:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px;z-index:45;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .15s,transform .15s}
+  .dd.open .dd-menu{opacity:1;pointer-events:auto;transform:translateY(0)}
+  .dd-opt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 12px;border-radius:7px;font-size:13.5px;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .12s}
+  .dd-opt:hover{background:var(--ivory)}
+  .dd-opt.sel{color:var(--pine);font-weight:600}
+  .dd-opt.sel::after{content:"✓";color:var(--gold);font-weight:700}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
+  th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 20px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  td{padding:0 20px;border-bottom:1px solid var(--line);vertical-align:middle;height:66px;overflow:hidden}
+  tr:last-child td{border-bottom:none}
+  tbody tr{transition:.15s}
+  tbody tr:hover{background:var(--ivory)}
+  td .t{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  td .s{font-size:12px;color:var(--muted);display:block;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rowbtn{border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .rowbtn:hover{border-color:var(--pine);color:var(--pine)}
+  .rowbtn+.rowbtn{margin-left:6px}
+
+  /* compact status-pill dropdown — used inline in table cells and the message drawer's status field */
+  .dd-pill .dd-btn{min-width:0;width:auto;height:auto;border:none;background:none;padding:2px;border-radius:8px}
+  .dd-pill .dd-btn:hover .pill{filter:brightness(.96)}
+  .dd-pill.open .dd-btn{box-shadow:none}
+  .dd-pill.open .dd-btn .pill{box-shadow:0 0 0 2px rgba(30,70,52,.18)}
+  .dd-pill .dd-menu{min-width:132px}
+  .dd-pill .pill{cursor:pointer}
+
+  .toolbar{display:flex;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .search{flex:1;min-width:200px;height:40px;display:flex;align-items:center;gap:9px;background:var(--ivory);border:1px solid var(--line);border-radius:9px;padding:0 14px;transition:.18s}
+  .search:focus-within{border-color:var(--pine);box-shadow:0 0 0 3px rgba(30,70,52,.12);background:var(--paper)}
+  .search [data-icon]{color:var(--muted);flex:none}
+  .search input{border:none;background:none;outline:none;font-family:var(--sans);font-size:14px;width:100%;height:100%;color:var(--ink)}
+  .search input::placeholder{color:#93a094}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  .field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-family:var(--sans);font-size:14px;background:var(--paper);outline:none;transition:.2s;color:var(--ink)}
+  .field input:focus,.field textarea:focus{border-color:var(--pine);box-shadow:0 0 0 3px rgba(30,70,52,.12)}
+  .stat-edit{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .stat-edit:last-child{border-bottom:none}
+  .stat-edit input{width:92px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-family:var(--serif);font-size:18px;color:var(--pine);text-align:center;outline:none}
+  .stat-edit .nm{flex:1;font-weight:500}
+  .stat-edit .where{font-size:11px;color:var(--muted)}
+
+  .logo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .logo-cell{border:1px solid var(--line);border-radius:10px;padding:18px 12px 12px;text-align:center;position:relative;background:var(--paper);transition:.2s}
+  .logo-cell:hover{border-color:var(--gold)}
+  .logo-cell img{height:34px;max-width:90%;object-fit:contain}
+  .logo-cell p{font-size:11.5px;color:var(--muted);margin-top:10px;font-weight:500}
+  .logo-cell .drag{position:absolute;top:8px;left:10px;color:var(--line);cursor:grab;display:inline-flex}
+  .logo-cell.unknown{border-style:dashed;border-color:var(--warn)}
+  .logo-cell.unknown p{color:var(--warn)}
+  .add-cell{border:1.5px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--muted);font-weight:600;font-size:13px;min-height:96px;cursor:pointer;transition:.2s}
+  .add-cell:hover{border-color:var(--pine);color:var(--pine)}
+  .add-cell [data-icon]{color:var(--muted)}
+  .add-cell:hover [data-icon]{color:var(--pine)}
+
+  .notice{display:flex;gap:12px;padding:14px 16px;border-radius:10px;font-size:13px;margin-bottom:12px;align-items:flex-start}
+  .notice.warn{background:#f9f1e2;border:1px solid #ecd9b4}
+  .notice.danger{background:#f9e9e5;border:1px solid #eccabf}
+  .notice b{display:block;margin-bottom:2px}
+  .notice .ic{flex:none;margin-top:1px}
+  .notice.warn .ic{color:var(--warn)}
+  .notice.danger .ic{color:var(--danger)}
+
+  .act{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:flex-start}
+  .act:last-child{border:none}
+  .act .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:6px;flex:none}
+  .act small{color:var(--muted);display:block;font-size:11.5px}
+
+  .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .qa-tile{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--paper);text-align:left;transition:.2s;font-family:var(--sans)}
+  .qa-tile:hover{border-color:var(--pine);background:var(--ivory);transform:translateY(-2px);box-shadow:0 10px 20px -14px rgba(19,46,34,.3)}
+  .qa-ic{width:34px;height:34px;border-radius:9px;background:var(--ivory);color:var(--pine);display:grid;place-items:center;flex:none;transition:.2s}
+  .qa-tile:hover .qa-ic{background:var(--pine);color:var(--gold-soft)}
+  .qa-label{font-size:13px;font-weight:600;color:var(--ink);flex:1;min-width:0}
+  .qa-badge{font-size:10px;font-weight:700;background:var(--gold);color:#fff;border-radius:99px;padding:2px 9px;flex:none;white-space:nowrap}
+
+  .view{display:none}
+  .view.active{display:block}
+  .empty-hint{padding:36px;text-align:center;color:var(--muted)}
+  .empty-hint b{font-family:var(--serif);font-size:17px;color:var(--ink);display:block;margin-bottom:6px}
+
+  /* drawer */
+  .drawer-bg{position:fixed;inset:0;background:rgba(19,46,34,.4);opacity:0;pointer-events:none;transition:.25s;z-index:90}
+  .drawer{position:fixed;top:0;right:-560px;width:min(560px,100vw);height:100vh;background:var(--paper);z-index:100;transition:.3s cubic-bezier(.3,.8,.3,1);box-shadow:-20px 0 60px -20px rgba(19,46,34,.4);display:flex;flex-direction:column}
+  .drawer.open{right:0}
+  .drawer-bg.open{opacity:1;pointer-events:auto}
+  .drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:20px 26px;border-bottom:1px solid var(--line)}
+  .drawer .dh h3{font-family:var(--serif);font-size:19px}
+  .drawer .db{padding:26px;overflow-y:auto;flex:1}
+  .drawer .df{padding:16px 26px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+  .x{background:none;border:none;color:var(--muted);width:32px;height:32px;border-radius:9px;display:grid;place-items:center;transition:.18s;flex:none}
+  .x:hover{background:var(--ivory);color:var(--pine)}
+
+  .mobile-top{display:none}
+  @media(max-width:1100px){.cols-4{grid-template-columns:1fr 1fr}.cols-3{grid-template-columns:1fr 1fr}.logo-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:820px){
+    .app{grid-template-columns:1fr}
+    aside{position:fixed;left:-260px;width:248px;z-index:80;transition:.25s}
+    aside.open{left:0}
+    .mobile-top{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--pine-deep);color:var(--ivory);position:sticky;top:0;z-index:70}
+    .mobile-top button{background:none;border:none;color:var(--gold-soft);font-size:22px}
+    main{padding:0 18px 50px}
+    .cols-2{grid-template-columns:1fr}
+    .logo-grid{grid-template-columns:1fr 1fr}
+    .qa-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="mobile-top">
+  <button onclick="document.querySelector('aside').classList.toggle('open')" style="display:grid;place-items:center"><span data-icon="menu" data-size="20" style="color:var(--gold-soft)"></span></button>
+  <b>EcoConServ Admin</b>
+</div>
+
+<div class="app">
+<aside>
+  <div class="side-brand">
+    <div class="mk">E</div>
+    <div><b>EcoConServ</b><small>Admin Console</small></div>
+  </div>
+  <div class="side-group">
+    <h6>Content</h6>
+    <button class="side-link active" data-view="overview"><span class="ic" data-icon="layout-dashboard"></span> Overview</button>
+    <button class="side-link" data-view="inbox"><span class="ic" data-icon="mail"></span> Contact Inbox <span class="badge" id="inbox-badge">2</span></button>
+    <button class="side-link" data-view="projects"><span class="ic" data-icon="folder-kanban"></span> Projects <span class="badge">90</span></button>
+    <button class="side-link" data-view="news"><span class="ic" data-icon="newspaper"></span> News</button>
+    <button class="side-link" data-view="services"><span class="ic" data-icon="layers"></span> Services &amp; Sectors</button>
+    <button class="side-link" data-view="clients"><span class="ic" data-icon="users"></span> Clients &amp; Partners</button>
+    <button class="side-link" data-view="stats"><span class="ic" data-icon="bar-chart-3"></span> Stats &amp; Counters</button>
+  </div>
+  <div class="side-group">
+    <h6>Site</h6>
+    <button class="side-link" data-view="careers"><span class="ic" data-icon="briefcase"></span> Careers</button>
+    <button class="side-link" data-view="consultations"><span class="ic" data-icon="megaphone"></span> Consultations <span class="badge" style="background:var(--danger);color:#fff">!</span></button>
+    <button class="side-link" data-view="media"><span class="ic" data-icon="image"></span> Media Library</button>
+    <button class="side-link" data-view="settings"><span class="ic" data-icon="settings"></span> Settings</button>
+  </div>
+  <div class="side-foot">
+    <div class="avatar">TG</div>
+    <div style="font-size:13px;font-weight:600;color:var(--ivory);flex:1;min-width:0">Dr. Tarek Genena<small>Administrator</small></div>
+    <button class="logout-btn" title="Log out" onclick="logout()"><span data-icon="log-out" data-size="15"></span></button>
+  </div>
+</aside>
+
+<main>
+
+<!-- ============ OVERVIEW ============ -->
+<div class="view active" id="v-overview">
+  <div class="topbar">
+    <div><h1>Good morning 🌿</h1><p>Here's what's happening with ecoconserv.com</p></div>
+    <div class="top-actions">
+      <a class="btn" href="#" onclick="return false">View live site <span data-icon="external-link" data-size="15"></span></a>
+      <button class="btn primary" onclick="openDrawer('news')"><span data-icon="plus" data-size="15"></span> New post</button>
+    </div>
+  </div>
+
+  <div class="notice danger"><span class="ic" data-icon="alert-triangle" data-size="18"></span><div><b>Public Consultations page has no disclosure documents</b>The homepage links to it prominently (donor-compliance page). Upload the disclosure documents or unpublish the section. <a href="#" style="font-weight:600;color:var(--danger);text-decoration:underline" onclick="go('consultations');return false">Resolve →</a></div></div>
+  <div class="notice warn"><span class="ic" data-icon="alert-circle" data-size="18"></span><div><b>5 client logos are unidentified</b>They display on the homepage without names or alt text. <a href="#" style="font-weight:600;color:var(--warn);text-decoration:underline" onclick="go('clients');return false">Review →</a></div></div>
+
+  <div class="grid cols-4" style="margin-top:22px">
+    <div class="card kpi"><span class="lbl">Published projects</span><b>90</b><span class="sub">across 9 sectors · 21 countries</span></div>
+    <div class="card kpi"><span class="lbl">News posts</span><b>14</b><span class="sub" style="color:var(--warn)">last published Dec 2020</span></div>
+    <div class="card kpi"><span class="lbl">Open positions</span><b>3</b><span class="sub">needs review — posted 2020</span></div>
+    <div class="card kpi"><span class="lbl">Client logos</span><b>17</b><span class="sub" style="color:var(--warn)">5 unidentified</span></div>
+  </div>
+
+  <div class="grid cols-2" style="margin-top:18px">
+    <div class="card">
+      <div class="hd"><h3>Recent activity</h3><a href="#" onclick="return false">View all</a></div>
+      <div class="bd" style="padding-top:8px">
+        <div class="act"><span class="dot"></span><div>Website content migrated from old WordPress site — 37 pages<small>Today · System</small></div></div>
+        <div class="act"><span class="dot"></span><div>Homepage stats counters imported (300 / 200 / 100 / 100)<small>Today · System</small></div></div>
+        <div class="act"><span class="dot"></span><div>8 typos corrected from source copy — originals archived<small>Today · System</small></div></div>
+        <div class="act"><span class="dot" style="background:var(--line)"></span><div style="color:var(--muted)">Waiting for first manual edit…<small>—</small></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="hd"><h3>Quick actions</h3></div>
+      <div class="bd qa-grid">
+        <button class="qa-tile" onclick="go('inbox')"><span class="qa-ic" data-icon="mail" data-size="17"></span><span class="qa-label">Contact inbox</span><span class="qa-badge">2 new</span></button>
+        <button class="qa-tile" onclick="openDrawer('project')"><span class="qa-ic" data-icon="folder-kanban" data-size="17"></span><span class="qa-label">Add a project</span></button>
+        <button class="qa-tile" onclick="openDrawer('news')"><span class="qa-ic" data-icon="newspaper" data-size="17"></span><span class="qa-label">Write news post</span></button>
+        <button class="qa-tile" onclick="go('stats')"><span class="qa-ic" data-icon="bar-chart-3" data-size="17"></span><span class="qa-label">Update counters</span></button>
+        <button class="qa-tile" onclick="go('clients')"><span class="qa-ic" data-icon="users" data-size="17"></span><span class="qa-label">Manage logos</span></button>
+        <button class="qa-tile" onclick="go('careers')"><span class="qa-ic" data-icon="briefcase" data-size="17"></span><span class="qa-label">Edit job openings</span></button>
+        <button class="qa-tile" onclick="go('consultations')"><span class="qa-ic" data-icon="megaphone" data-size="17"></span><span class="qa-label">Upload disclosure</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONTACT INBOX ============ -->
+<div class="view" id="v-inbox">
+  <div class="topbar">
+    <div><h1>Contact Inbox</h1><p>Submissions from the "Contact Us" form on the website</p></div>
+    <div class="top-actions"><button class="btn" onclick="alert('In production: exports all submissions to CSV/Excel.')"><span data-icon="download" data-size="15"></span> Export</button></div>
+  </div>
+  <div class="grid cols-4" id="inbox-kpis"></div>
+  <div class="card" style="margin-top:18px">
+    <div class="toolbar">
+      <div class="search"><span data-icon="search" data-size="17"></span><input id="mq" placeholder="Search name, email, message…" oninput="renderInbox()"></div>
+      <div class="dd" id="dd-mstatus" data-value="" data-onchange="renderInbox">
+        <button type="button" class="dd-btn"><span class="dd-label">All statuses</span><span class="dd-chev"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <div class="dd-menu">
+          <div class="dd-opt sel" data-value="">All statuses</div>
+          <div class="dd-opt" data-value="new">New</div>
+          <div class="dd-opt" data-value="progress">In progress</div>
+          <div class="dd-opt" data-value="replied">Replied</div>
+          <div class="dd-opt" data-value="closed">Closed</div>
+        </div>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="itable">
+      <colgroup><col style="width:18%"><col style="width:32%"><col style="width:12%"><col style="width:16%"><col style="width:8%"><col style="width:14%"></colgroup>
+      <thead><tr><th>From</th><th>Message</th><th>Received</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="inbox-rows"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PROJECTS ============ -->
+<div class="view" id="v-projects">
+  <div class="topbar">
+    <div><h1>Projects</h1><p>The project database powers the sector pages and the new filterable Projects section</p></div>
+    <div class="top-actions"><button class="btn"><span data-icon="upload" data-size="15"></span> Import</button><button class="btn primary" onclick="openDrawer('project')"><span data-icon="plus" data-size="15"></span> Add project</button></div>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="search"><span data-icon="search" data-size="17"></span><input id="pq" placeholder="Search projects, clients, funders…" oninput="filterProjects()"></div>
+      <div class="dd" id="dd-psec" data-value="" data-onchange="filterProjects">
+        <button type="button" class="dd-btn"><span class="dd-label">All sectors</span><span class="dd-chev"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <div class="dd-menu">
+          <div class="dd-opt sel" data-value="">All sectors</div>
+          <div class="dd-opt" data-value="Oil & Gas">Oil &amp; Gas</div>
+          <div class="dd-opt" data-value="Electricity & Power">Electricity &amp; Power</div>
+          <div class="dd-opt" data-value="Waste Management">Waste Management</div>
+          <div class="dd-opt" data-value="Water & Wastewater">Water &amp; Wastewater</div>
+          <div class="dd-opt" data-value="Infrastructure & Transportation">Infrastructure &amp; Transportation</div>
+          <div class="dd-opt" data-value="Industry & Urban Development">Industry &amp; Urban Development</div>
+          <div class="dd-opt" data-value="Agriculture">Agriculture</div>
+          <div class="dd-opt" data-value="Tourism & CZM">Tourism &amp; CZM</div>
+        </div>
+      </div>
+      <div class="dd" id="dd-pcountry" data-value="" data-onchange="filterProjects">
+        <button type="button" class="dd-btn"><span class="dd-label">All countries</span><span class="dd-chev"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <div class="dd-menu">
+          <div class="dd-opt sel" data-value="">All countries</div>
+          <div class="dd-opt" data-value="Egypt">Egypt</div>
+          <div class="dd-opt" data-value="Afghanistan">Afghanistan</div>
+          <div class="dd-opt" data-value="Iraq">Iraq</div>
+          <div class="dd-opt" data-value="Palestine">Palestine</div>
+          <div class="dd-opt" data-value="Saudi Arabia">Saudi Arabia</div>
+        </div>
+      </div>
+      <div class="dd" id="dd-pfunder" data-value="" data-onchange="filterProjects">
+        <button type="button" class="dd-btn"><span class="dd-label">All funders</span><span class="dd-chev"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <div class="dd-menu">
+          <div class="dd-opt sel" data-value="">All funders</div>
+          <div class="dd-opt" data-value="World Bank">World Bank</div>
+          <div class="dd-opt" data-value="EBRD">EBRD</div>
+          <div class="dd-opt" data-value="JICA">JICA</div>
+          <div class="dd-opt" data-value="FMO">FMO</div>
+          <div class="dd-opt" data-value="AFD">AFD</div>
+        </div>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="ptable">
+      <colgroup><col style="width:29%"><col style="width:15%"><col style="width:11%"><col style="width:13%"><col style="width:7%"><col style="width:15%"><col style="width:10%"></colgroup>
+      <thead><tr><th>Project</th><th>Sector</th><th>Country</th><th>Funder / Client</th><th>Year</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><span class="t">Naghlu Hydropower Rehabilitation Project — ESIA</span><span class="s">100 MW hydroelectric · largest power plant in Afghanistan</span></td><td><span class="pill sector">Electricity &amp; Power</span></td><td>Afghanistan</td><td>World Bank</td><td>2020</td><td>{{SD:pd:pub}}</td><td><button class="rowbtn" onclick="openDrawer('project')">Edit</button></td></tr>
+        <tr><td><span class="t">Abo Qir Metro Project — ESIA</span><span class="s">Urban rail, Alexandria</span></td><td><span class="pill sector">Infrastructure</span></td><td>Egypt</td><td>EBRD</td><td>2020</td><td>{{SD:pd:pub}}</td><td><button class="rowbtn" onclick="openDrawer('project')">Edit</button></td></tr>
+        <tr><td><span class="t">Natural Gas Pipelines &amp; Western Desert Gas Complex Extension — ESIA</span><span class="s">Gas transmission studies</span></td><td><span class="pill sector">Oil &amp; Gas</span></td><td>Egypt</td><td>GASCO</td><td>2020</td><td>{{SD:pd:pub}}</td><td><button class="rowbtn" onclick="openDrawer('project')">Edit</button></td></tr>
+        <tr><td><span class="t">New Refinery &amp; Petrochemical Complex, New Al Alamein — ESBA</span><span class="s">Baseline assessment · Matrouh Governorate</span></td><td><span class="pill sector">Industry &amp; Urban</span></td><td>Egypt</td><td>—</td><td>2020</td><td>{{SD:pd:pub}}</td><td><button class="rowbtn" onclick="openDrawer('project')">Edit</button></td></tr>
+        <tr><td><span class="t">Chemicals manufacturer (resins) — ESDD</span><span class="s">Solvent-based &amp; water-based resins facility</span></td><td><span class="pill sector">Industry &amp; Urban</span></td><td>Egypt</td><td>FMO</td><td>2020</td><td>{{SD:pd:draft}}</td><td><button class="rowbtn" onclick="openDrawer('project')">Edit</button></td></tr>
+        <tr><td><span class="t">Giza North Power Plant — ESIA</span><span class="s">Combined cycle power station</span></td><td><span class="pill sector">Electricity &amp; Power</span></td><td>Egypt</td><td>World Bank</td><td>—</td><td>{{SD:pd:pub}}</td><td><button class="rowbtn" onclick="openDrawer('project')">Edit</button></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="empty-hint" style="border-top:1px solid var(--line);padding:16px;font-size:12.5px">Showing 6 of 90 imported projects — full list loads from the database in the production build.</div>
+  </div>
+</div>
+
+<!-- ============ NEWS ============ -->
+<div class="view" id="v-news">
+  <div class="topbar">
+    <div><h1>News</h1><p>Posts appear on the homepage carousel and the News page</p></div>
+    <div class="top-actions"><button class="btn primary" onclick="openDrawer('news')"><span data-icon="plus" data-size="15"></span> New post</button></div>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="search"><span data-icon="search" data-size="17"></span><input id="nq" placeholder="Search posts…" oninput="filterNews()"></div>
+      <div class="dd" id="dd-nstatus" data-value="" data-onchange="filterNews">
+        <button type="button" class="dd-btn"><span class="dd-label">All statuses</span><span class="dd-chev"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <div class="dd-menu">
+          <div class="dd-opt sel" data-value="">All statuses</div>
+          <div class="dd-opt" data-value="Published">Published</div>
+          <div class="dd-opt" data-value="Draft">Draft</div>
+        </div>
+      </div>
+    </div>
+    <table id="ntable">
+      <colgroup><col style="width:42%"><col style="width:14%"><col style="width:14%"><col style="width:16%"><col style="width:14%"></colgroup>
+      <thead><tr><th>Title</th><th>Funder</th><th>Date</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><span class="t">Environmental &amp; Social Due Diligence of a chemicals manufacturer in Egypt</span></td><td>FMO</td><td>Dec 22, 2020</td><td>{{SD:pd:pub}}</td><td><button class="rowbtn" onclick="openDrawer('news')">Edit</button></td></tr>
+        <tr><td><span class="t">ESIA for Abo Qir Metro Project in Alexandria</span></td><td>EBRD</td><td>Nov 24, 2020</td><td>{{SD:pd:pub}}</td><td><button class="rowbtn" onclick="openDrawer('news')">Edit</button></td></tr>
+        <tr><td><span class="t">ESIA for Natural Gas Pipelines and Western Desert Gas Complex Extension</span></td><td>GASCO</td><td>Sep 10, 2020</td><td>{{SD:pd:pub}}</td><td><button class="rowbtn" onclick="openDrawer('news')">Edit</button></td></tr>
+        <tr><td><span class="t">New Refinery &amp; Petrochemical Complex in New Al Alamein Industrial City</span></td><td>—</td><td>Jul 28, 2020</td><td>{{SD:pd:pub}}</td><td><button class="rowbtn" onclick="openDrawer('news')">Edit</button></td></tr>
+        <tr><td><span class="t">Naghlu Hydropower Rehabilitation Project in Afghanistan</span></td><td>World Bank</td><td>Jul 26, 2020</td><td>{{SD:pd:pub}}</td><td><button class="rowbtn" onclick="openDrawer('news')">Edit</button></td></tr>
+        <tr><td><span class="t">+ 9 older posts imported from the old site</span></td><td>—</td><td>2019–2020</td><td>{{SD:pd:pub}}</td><td><button class="rowbtn">View</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ SERVICES & SECTORS ============ -->
+<div class="view" id="v-services">
+  <div class="topbar">
+    <div><h1>Services &amp; Sectors</h1><p>Edit the 9 service families and 9 sector pages</p></div>
+    <div class="top-actions"><button class="btn primary"><span data-icon="plus" data-size="15"></span> Add service</button></div>
+  </div>
+  <div class="grid cols-3">
+    <div class="card bd" style="padding:20px"><b>Environmental Consultancy</b><p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px">11 sub-services · ESIA, SEA, PESIA, ESMS…</p><button class="rowbtn">Edit</button></div>
+    <div class="card bd" style="padding:20px"><b>Due Diligence &amp; Audits</b><p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px">6 sub-services · ESDD, EHS, social performance…</p><button class="rowbtn">Edit</button></div>
+    <div class="card bd" style="padding:20px"><b>Water Resources &amp; Quality</b><p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px">5 sub-services · supply, wetlands, groundwater…</p><button class="rowbtn">Edit</button></div>
+    <div class="card bd" style="padding:20px"><b>Industrial Pollution Control</b><p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px">5 sub-services · prevention, remediation…</p><button class="rowbtn">Edit</button></div>
+    <div class="card bd" style="padding:20px"><b>Climate Change &amp; Sustainability</b><p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px">4 sub-services · CDM, GHG, carbon footprint…</p><button class="rowbtn">Edit</button></div>
+    <div class="card bd" style="padding:20px"><b>Social Development</b><p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px">10 sub-services · research, RAP, engagement…</p><button class="rowbtn">Edit</button></div>
+    <div class="card bd" style="padding:20px"><b>Solid &amp; Hazardous Waste</b><p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px">7 sub-services · planning, landfill, recycling…</p><button class="rowbtn">Edit</button></div>
+    <div class="card bd" style="padding:20px"><b>Capacity Building</b><p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px">4 sub-services · M&amp;E, training, profiles…</p><button class="rowbtn">Edit</button></div>
+    <div class="card bd" style="padding:20px"><b>Tourism &amp; Coastal Zones</b><p style="font-size:12.5px;color:var(--muted);margin:6px 0 14px">5 sub-services · marine, CZM, marina EIA…</p><button class="rowbtn">Edit</button></div>
+  </div>
+</div>
+
+<!-- ============ CLIENTS ============ -->
+<div class="view" id="v-clients">
+  <div class="topbar">
+    <div><h1>Clients &amp; Partners</h1><p>Logos shown on the homepage strip — drag to reorder</p></div>
+    <div class="top-actions"><button class="btn primary"><span data-icon="plus" data-size="15"></span> Upload logo</button></div>
+  </div>
+  <div class="notice warn"><span class="ic" data-icon="alert-circle" data-size="18"></span><div><b>5 logos need names</b>These were imported from the old site without identification. Click one to name it — the name becomes the alt text.</div></div>
+  <div class="card bd" style="padding:20px">
+    <div class="logo-grid">
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/UNDP.png" alt="UNDP"><p>UNDP</p></div>
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/JICA.png" alt="JICA"><p>JICA</p></div>
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/GIZ.png" alt="GIZ"><p>GIZ</p></div>
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/UNOPS.png" alt="UNOPS"><p>UNOPS</p></div>
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/EIB.gif" alt="EIB"><p>European Investment Bank</p></div>
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/Schell.png" alt="Shell"><p>Shell</p></div>
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/eni.png" alt="Eni"><p>Eni</p></div>
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/TOTAL.png" alt="TOTAL"><p>TOTAL</p></div>
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/SIEMENS.png" alt="Siemens"><p>Siemens</p></div>
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/Schlumberger.png" alt="Schlumberger"><p>Schlumberger</p></div>
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/NREA.jpg" alt="NREA"><p>NREA</p></div>
+      <div class="logo-cell"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/09/AAIB.jpg" alt="AAIB"><p>AAIB</p></div>
+      <div class="logo-cell unknown"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/08/Client1.png" alt="Unidentified"><p>Unidentified — click to name</p></div>
+      <div class="logo-cell unknown"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/08/Client2.jpg" alt="Unidentified"><p>Unidentified — click to name</p></div>
+      <div class="logo-cell unknown"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/08/Client3.jpg" alt="Unidentified"><p>Unidentified — click to name</p></div>
+      <div class="logo-cell unknown"><span class="drag" data-icon="grip-vertical" data-size="14"></span><img src="https://ecoconserv.com/wp-content/uploads/2019/08/Client5-1.png" alt="Unidentified"><p>Unidentified — click to name</p></div>
+      <div class="add-cell"><span data-icon="plus" data-size="18"></span>Add logo</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ STATS ============ -->
+<div class="view" id="v-stats">
+  <div class="topbar">
+    <div><h1>Stats &amp; Counters</h1><p>The animated numbers on the Home and About pages — update anytime</p></div>
+    <div class="top-actions"><button class="btn primary" onclick="alert('In the production build this saves to the database and the site updates instantly.')">Save changes</button></div>
+  </div>
+  <div class="grid cols-2">
+    <div class="card">
+      <div class="hd"><h3>Counters</h3><span style="font-size:11.5px;color:var(--muted)">imported from old site — verify values</span></div>
+      <div class="bd" style="padding-top:6px">
+        <div class="stat-edit"><input value="300"><div class="nm">Environmental &amp; Social Impact Assessments<div class="where">Home + About</div></div></div>
+        <div class="stat-edit"><input value="200"><div class="nm">Social &amp; Resettlement Consultancies<div class="where">Home + About</div></div></div>
+        <div class="stat-edit"><input value="100"><div class="nm">Integrated Waste Management Assignments<div class="where">Home + About</div></div></div>
+        <div class="stat-edit"><input value="100"><div class="nm">Environmental &amp; Social Baseline Studies<div class="where">Home + About</div></div></div>
+        <div class="stat-edit"><input value="70"><div class="nm">Environmental, Health &amp; Safety Audits<div class="where">About only</div></div></div>
+        <div class="stat-edit"><input value="70"><div class="nm">Training &amp; Capacity Building Projects<div class="where">About only</div></div></div>
+        <div class="stat-edit"><input value="30"><div class="nm">Quantitative Risk Assessments<div class="where">About only</div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="hd"><h3>Company facts</h3></div>
+      <div class="bd">
+        <div class="field"><label>Founded year (drives "27 years of experience")</label><input value="1999"></div>
+        <div class="field"><label>Countries served</label><input value="21"></div>
+        <div class="field"><label>Tagline</label><textarea rows="3">High quality and cost effective environmental solutions for internationally funded development and infrastructure projects.</textarea></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CAREERS ============ -->
+<div class="view" id="v-careers">
+  <div class="topbar">
+    <div><h1>Careers</h1><p>Openings shown on the Careers page</p></div>
+    <div class="top-actions"><button class="btn primary"><span data-icon="plus" data-size="15"></span> Add opening</button></div>
+  </div>
+  <div class="notice warn"><span class="ic" data-icon="alert-circle" data-size="18"></span><div><b>These 3 openings were imported from the old site (posted ~2020)</b>Confirm they're still open, or close them.</div></div>
+  <div class="card">
+    <table id="ctable">
+      <colgroup><col style="width:44%"><col style="width:14%"><col style="width:18%"><col style="width:24%"></colgroup>
+      <thead><tr><th>Position</th><th>Posted</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><span class="t">Business Development Manager</span><span class="s">Full-time · Cairo · Arabic + English required</span></td><td>2020</td><td>{{SD:oc:open}}</td><td><button class="rowbtn">Edit</button></td></tr>
+        <tr><td><span class="t">QA/QC Manager</span><span class="s">Full-time · Cairo · Arabic + English required</span></td><td>2020</td><td>{{SD:oc:open}}</td><td><button class="rowbtn">Edit</button></td></tr>
+        <tr><td><span class="t">Environmental Management Specialist</span><span class="s">Full-time · Cairo · Arabic + English required</span></td><td>2020</td><td>{{SD:oc:open}}</td><td><button class="rowbtn">Edit</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ CONSULTATIONS ============ -->
+<div class="view" id="v-consultations">
+  <div class="topbar">
+    <div><h1>Public Consultations</h1><p>Bilingual disclosure notices (وثائق الإفصاح) linked from the homepage</p></div>
+    <div class="top-actions"><button class="btn primary"><span data-icon="plus" data-size="15"></span> New disclosure</button></div>
+  </div>
+  <div class="notice danger"><span class="ic" data-icon="alert-triangle" data-size="18"></span><div><b>No disclosure documents published</b>The homepage links here in Arabic and English but the page is empty — this is usually a World Bank / EBRD disclosure requirement. Upload the current consultation documents (PDF) below.</div></div>
+  <div class="card">
+    <div class="bd">
+      <div class="add-cell" style="min-height:150px;font-size:14px"><span data-icon="upload-cloud" data-size="26"></span>Drop PDF disclosure documents here, or click to browse</div>
+      <p style="font-size:12px;color:var(--muted);margin-top:12px">Each disclosure gets: project name (AR/EN), consultation date &amp; location, documents, and an optional expiry after which it moves to the archive.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MEDIA ============ -->
+<div class="view" id="v-media">
+  <div class="topbar">
+    <div><h1>Media Library</h1><p>All images and documents used across the site</p></div>
+    <div class="top-actions"><button class="btn primary"><span data-icon="upload" data-size="15"></span> Upload</button></div>
+  </div>
+  <div class="card bd" style="padding:20px">
+    <div class="logo-grid">
+      <div class="logo-cell"><img src="https://ecoconserv.com/wp-content/uploads/2020/12/Picture15.png" alt="" style="height:64px;width:100%;object-fit:cover;border-radius:6px"><p>news-15-thumb.png · <span style="color:var(--warn)">no alt text</span></p></div>
+      <div class="logo-cell"><img src="https://ecoconserv.com/wp-content/uploads/2020/11/Picture14.png" alt="" style="height:64px;width:100%;object-fit:cover;border-radius:6px"><p>news-14-thumb.png · <span style="color:var(--warn)">no alt text</span></p></div>
+      <div class="logo-cell"><img src="https://ecoconserv.com/wp-content/uploads/2020/09/Picture13.png" alt="" style="height:64px;width:100%;object-fit:cover;border-radius:6px"><p>news-13-thumb.png · <span style="color:var(--warn)">no alt text</span></p></div>
+      <div class="add-cell" style="min-height:110px"><span data-icon="plus" data-size="18"></span>40 more assets imported</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="view" id="v-settings">
+  <div class="topbar">
+    <div><h1>Settings</h1><p>Global site information — contact details, social links, legal</p></div>
+    <div class="top-actions"><button class="btn primary" onclick="alert('In the production build this saves to the database.')">Save changes</button></div>
+  </div>
+  <div class="grid cols-2">
+    <div class="card"><div class="hd"><h3>Contact information</h3></div><div class="bd">
+      <div class="field"><label>Address</label><input value="12 El-Saleh Ayoub Street, 10th floor, Apt. 23, Zamalek 11211, Cairo, Egypt"></div>
+      <div class="field"><label>Phone numbers</label><input value="(+202) 2735 90 78, (+202) 2736 48 18"></div>
+      <div class="field"><label>Email</label><input value="genena@ecoconserv.com"></div>
+      <div class="field"><label>Fax</label><input value="(+202) 2736 53 97"></div>
+    </div></div>
+    <div class="card"><div class="hd"><h3>Links &amp; legal</h3></div><div class="bd">
+      <div class="field"><label>Facebook</label><input value="https://www.facebook.com/EcoConServ/"></div>
+      <div class="field"><label>LinkedIn</label><input value="https://www.linkedin.com/company/ecoconserv-environmental-solutions/"></div>
+      <div class="field"><label>Sister site (Waste Management)</label><input value="http://www.ecoconserv.net"></div>
+      <div class="field"><label>Commercial registration / VAT</label><input value="CR 4941 · VAT 200-192-868"></div>
+    </div></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- drawer -->
+<div class="drawer-bg" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><h3 id="drawer-title">Edit project</h3><button class="x" onclick="closeDrawer()"><span data-icon="x" data-size="18"></span></button></div>
+  <div class="db">
+    <div class="field"><label>Title</label><input id="d-title" value="Naghlu Hydropower Rehabilitation Project — ESIA"></div>
+    <div class="grid cols-2" style="gap:14px">
+      <div class="field"><label>Sector</label><input value="Electricity & Power"></div>
+      <div class="field"><label>Country</label><input value="Afghanistan"></div>
+      <div class="field"><label>Funder</label><input value="World Bank"></div>
+      <div class="field"><label>Year</label><input value="2020"></div>
+    </div>
+    <div class="field"><label>Description</label><textarea rows="7">EcoConServ was awarded the contract to prepare an Environmental and Social Impact Assessment (ESIA) for the Naghlu Hydropower Rehabilitation Project (NHRP) in Afghanistan, financed by the World Bank. The Naghlu Dam is a gravity dam on the Kabul River with an installed capacity of 100 MW — the largest power plant in Afghanistan.</textarea></div>
+    <div class="field"><label>Cover image</label><div class="add-cell" style="min-height:90px"><span data-icon="upload-cloud" data-size="22"></span>Upload or choose from Media Library</div></div>
+  </div>
+  <div class="df"><button class="btn" onclick="closeDrawer()">Cancel</button><button class="btn" style="border-color:var(--warn);color:var(--warn)">Save as draft</button><button class="btn primary" onclick="closeDrawer()">Publish</button></div>
+</div>
+
+<!-- message drawer -->
+<div class="drawer" id="msg-drawer">
+  <div class="dh"><h3 id="msg-title">Message</h3><button class="x" onclick="closeDrawer()"><span data-icon="x" data-size="18"></span></button></div>
+  <div class="db" id="msg-body"></div>
+  <div class="df"><button class="btn" onclick="closeDrawer()">Close</button><a class="btn primary" id="msg-reply" href="#"><span data-icon="reply" data-size="15"></span> Reply by email</a></div>
+</div>
+
+<script>
+  /* ---- Lucide icons (inline, MIT licensed) — centralized so every glyph in the dashboard
+     shares one consistent stroke weight & sizing system instead of mismatched unicode symbols ---- */
+  const ICONS={
+    search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    'folder-kanban':'<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/>',
+    newspaper:'<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>',
+    layers:'<path d="m12.83 2.18-8.58 3.9a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83l-8.58-3.91a2 2 0 0 0-1.66 0Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    'bar-chart-3':'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    briefcase:'<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+    megaphone:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    image:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+    settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    'external-link':'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    upload:'<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+    'upload-cloud':'<path d="M12 13v8"/><path d="m8 17 4-4 4 4"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>',
+    download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+    'alert-triangle':'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    'alert-circle':'<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+    'grip-vertical':'<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
+    'log-out':'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+    x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    reply:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+    'layout-dashboard':'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+    menu:'<path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/>'
+  };
+  function iconSVG(name,size,strokeWidth){
+    const inner=ICONS[name];
+    if(!inner)return '';
+    size=size||16;strokeWidth=strokeWidth||2;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+  }
+  function renderIcons(root){
+    (root||document).querySelectorAll('[data-icon]').forEach(el=>{
+      el.innerHTML=iconSVG(el.dataset.icon,+el.dataset.size||16,+el.dataset.strokeWidth||2);
+    });
+  }
+
+  const CHEV_SVG='<svg width="9" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const STATUSES={new:'New',progress:'In progress',replied:'Replied',closed:'Closed'};
+  let messages=[
+    {id:1,name:'Sarah El-Masry',email:'s.elmasry@ebrd.com',org:'EBRD',subject:'ESIA consultant shortlist — transport programme',msg:'Dear EcoConServ team, we are preparing a shortlist of E&S consultants for an upcoming urban transport programme in Egypt and would like to receive your updated company profile and relevant ESIA references from the last five years.',date:'Jul 3, 2026 · 14:22',status:'new',unread:true,notes:[]},
+    {id:2,name:'Mohamed Adel',email:'m.adel@outlook.com',org:'—',subject:'Waste collection service for a factory in 6th of October',msg:'We operate a food-processing plant and need a licensed partner for solid waste collection and recycling. Can you send pricing?',date:'Jul 2, 2026 · 09:10',status:'new',unread:true,notes:[{by:'System',at:'Jul 2',txt:'Likely a lead for the waste-management side → consider forwarding to ecoconserv.net team.'}]},
+    {id:3,name:'Dr. Hala Yousef',email:'hala.yousef@aucegypt.edu',org:'AUC',subject:'Guest lecture invitation — environmental impact assessment practice',msg:'We would be honored to have a senior EcoConServ consultant give a guest lecture to our graduate environmental engineering class this fall.',date:'Jun 29, 2026 · 16:45',status:'progress',unread:false,notes:[{by:'Tarek Genena',at:'Jun 30',txt:'Interesting for visibility — checking calendar availability in October.'}]},
+    {id:4,name:'James Okafor',email:'j.okafor@afdb.org',org:'AfDB',subject:'RFP clarification — Lake Chad basin baseline study',msg:'Following your expression of interest, please find attached the clarification notes for the baseline study RFP. Deadline extended to July 20.',date:'Jun 24, 2026 · 11:03',status:'replied',unread:false,notes:[{by:'Tarek Genena',at:'Jun 25',txt:'Proposal team notified. Draft due internally July 14.'}]},
+    {id:5,name:'Nour Hassan',email:'nour.h@gmail.com',org:'—',subject:'Internship inquiry',msg:'I am an environmental science graduate interested in internship opportunities at EcoConServ.',date:'Jun 18, 2026 · 20:31',status:'closed',unread:false,notes:[{by:'Admin',at:'Jun 19',txt:'Referred to careers@ — no openings for interns right now.'}]}
+  ];
+  let currentMsg=null;
+
+  function inboxCounts(){
+    return {new:messages.filter(m=>m.status==='new').length,progress:messages.filter(m=>m.status==='progress').length,replied:messages.filter(m=>m.status==='replied').length,closed:messages.filter(m=>m.status==='closed').length};
+  }
+  function renderInbox(){
+    const c=inboxCounts();
+    document.getElementById('inbox-badge').textContent=c.new;
+    document.getElementById('inbox-badge').style.display=c.new?'':'none';
+    document.getElementById('inbox-kpis').innerHTML=
+      `<div class="card kpi"><span class="lbl">New</span><b>${c.new}</b><span class="sub">awaiting first look</span></div>
+       <div class="card kpi"><span class="lbl">In progress</span><b>${c.progress}</b><span class="sub">being handled</span></div>
+       <div class="card kpi"><span class="lbl">Replied</span><b>${c.replied}</b><span class="sub">waiting on sender</span></div>
+       <div class="card kpi"><span class="lbl">Closed</span><b>${c.closed}</b><span class="sub">archived</span></div>`;
+    const q=(document.getElementById('mq').value||'').toLowerCase(),st=ddValue('dd-mstatus');
+    document.getElementById('inbox-rows').innerHTML=messages
+      .filter(m=>(!st||m.status===st)&&(m.name+m.email+m.org+m.subject+m.msg).toLowerCase().includes(q))
+      .map(m=>`<tr class="${m.unread?'unread':''}">
+        <td><span class="t">${m.name}</span><span class="s">${m.org!=='—'?m.org+' · ':''}${m.email}</span></td>
+        <td><span class="t" style="font-weight:500">${m.subject}</span><span class="s">${m.msg}</span></td>
+        <td>${m.date.split(' · ')[0]}</td>
+        <td>
+          <div class="dd dd-pill" data-value="${m.status}" data-msgid="${m.id}" data-onchange="setInboxRowStatus">
+            <button type="button" class="dd-btn"><span class="pill st-${m.status}">${STATUSES[m.status]}</span><span class="dd-chev">${CHEV_SVG}</span></button>
+            <div class="dd-menu">${Object.entries(STATUSES).map(([k,v])=>`<div class="dd-opt ${m.status===k?'sel':''}" data-value="${k}" data-pillclass="st-${k}">${v}</div>`).join('')}</div>
+          </div>
+        </td>
+        <td>${m.notes.length||'—'}</td>
+        <td><button class="rowbtn" onclick="openMsg(${m.id})">Open</button></td>
+      </tr>`).join('');
+  }
+  function setInboxRowStatus(dd){
+    const msg=messages.find(m=>m.id===+dd.dataset.msgid);
+    if(!msg)return;
+    msg.status=dd.dataset.value;
+    renderInbox();
+  }
+  function openMsg(id){
+    currentMsg=messages.find(m=>m.id===id);
+    currentMsg.unread=false;
+    document.getElementById('msg-title').textContent=currentMsg.subject;
+    document.getElementById('msg-reply').href='mailto:'+currentMsg.email+'?subject=Re: '+encodeURIComponent(currentMsg.subject);
+    renderMsgBody();
+    document.getElementById('msg-drawer').classList.add('open');
+    document.querySelector('.drawer-bg').classList.add('open');
+    renderInbox();
+  }
+  function renderMsgBody(){
+    const m=currentMsg;
+    document.getElementById('msg-body').innerHTML=
+      `<div class="meta-row">
+        <div><b>From</b>${m.name}</div><div><b>Email</b><a href="mailto:${m.email}" style="color:var(--gold);font-weight:600">${m.email}</a></div>
+        <div><b>Organization</b>${m.org}</div><div><b>Received</b>${m.date}</div>
+      </div>
+      <div class="msg-box">${m.msg}</div>
+      <div class="field" style="margin-top:22px"><label>Status</label>
+        <div class="dd full dd-pill" id="dd-msg-status" data-value="${m.status}" data-onchange="applyMsgStatus">
+          <button type="button" class="dd-btn"><span class="pill st-${m.status}">${STATUSES[m.status]}</span><span class="dd-chev"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+          <div class="dd-menu">
+            ${Object.entries(STATUSES).map(([k,v])=>`<div class="dd-opt ${m.status===k?'sel':''}" data-value="${k}">${v}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:20px"><label>Internal notes (${m.notes.length}) — only visible to the team</label>
+        <div id="notes-list">${m.notes.map(n=>`<div class="note">${n.txt}<small>${n.by} · ${n.at}</small></div>`).join('')||'<p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">No notes yet.</p>'}</div>
+        <textarea id="note-input" rows="3" placeholder="Write a note for the team… e.g. 'Sent company profile, follow up next week'"></textarea>
+        <button class="btn primary" style="margin-top:10px" onclick="addNote()">+ Add note</button>
+      </div>`;
+  }
+  function setStatus(s){currentMsg.status=s;renderInbox();renderMsgBody();}
+  function applyMsgStatus(){setStatus(ddValue('dd-msg-status'));}
+  function addNote(){
+    const t=document.getElementById('note-input').value.trim();
+    if(!t)return;
+    currentMsg.notes.push({by:'Tarek Genena',at:'Jul 4',txt:t});
+    renderMsgBody();renderInbox();
+  }
+
+  const links=document.querySelectorAll('.side-link'),views=document.querySelectorAll('.view');
+  function go(v){
+    links.forEach(l=>l.classList.toggle('active',l.dataset.view===v));
+    views.forEach(x=>x.classList.toggle('active',x.id==='v-'+v));
+    document.querySelector('aside').classList.remove('open');
+    window.scrollTo(0,0);
+  }
+  links.forEach(l=>l.addEventListener('click',()=>go(l.dataset.view)));
+  function openDrawer(kind){
+    document.getElementById('drawer-title').textContent=kind==='news'?'Edit news post':'Edit project';
+    document.getElementById('drawer').classList.add('open');
+    document.querySelector('.drawer-bg').classList.add('open');
+  }
+  function closeDrawer(){
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('msg-drawer').classList.remove('open');
+    document.querySelector('.drawer-bg').classList.remove('open');
+  }
+  /* ---- Inline status dropdowns for static tables (Projects/News/Careers) ----
+     Markup uses a lightweight {{SD:type:value}} placeholder so each row stays a one-liner;
+     this expands them into real dropdowns once on load. */
+  const STATUS_DD_TYPES={
+    pd:[['pub','Published'],['draft','Draft']],
+    oc:[['open','Open'],['closed','Closed']]
+  };
+  function pillClassFor(type,value){
+    if(type==='pd')return value==='pub'?'pub':'draft';
+    if(type==='oc')return value==='open'?'pub':'st-closed';
+    return 'pub';
+  }
+  function expandStatusPlaceholders(){
+    const re=/^\{\{SD:(\w+):(\w+)\}\}$/;
+    document.querySelectorAll('td').forEach(td=>{
+      const m=td.textContent.trim().match(re);
+      if(!m)return;
+      const [,type,val]=m,opts=STATUS_DD_TYPES[type];
+      if(!opts)return;
+      const current=opts.find(o=>o[0]===val)||opts[0];
+      const menu=opts.map(([v,label])=>`<div class="dd-opt ${v===val?'sel':''}" data-value="${v}" data-pillclass="${pillClassFor(type,v)}">${label}</div>`).join('');
+      td.innerHTML=`<div class="dd dd-pill" data-value="${val}">
+        <button type="button" class="dd-btn"><span class="pill ${pillClassFor(type,val)}">${current[1]}</span><span class="dd-chev">${CHEV_SVG}</span></button>
+        <div class="dd-menu">${menu}</div>
+      </div>`;
+    });
+  }
+  expandStatusPlaceholders();
+  renderIcons();
+  renderInbox();
+
+  function logout(){
+    if(confirm('Log out of EcoConServ Admin?')){
+      alert('In production: this ends your session and returns you to the sign-in screen.');
+    }
+  }
+
+  /* ---- Custom dropdown engine (replaces native <select> everywhere) ---- */
+  function ddValue(id){const dd=document.getElementById(id);return dd?dd.dataset.value:'';}
+  document.addEventListener('click',function(e){
+    const btn=e.target.closest('.dd-btn');
+    if(btn){
+      e.stopPropagation();
+      const dd=btn.closest('.dd');
+      const wasOpen=dd.classList.contains('open');
+      document.querySelectorAll('.dd.open').forEach(d=>{if(d!==dd)d.classList.remove('open');});
+      closeStatusPortal();
+      const nowOpen=!wasOpen;
+      dd.classList.toggle('open',nowOpen);
+      if(nowOpen&&dd.classList.contains('dd-pill'))openStatusPortal(dd);
+      return;
+    }
+    const opt=e.target.closest('.dd-opt');
+    if(opt){
+      const portal=opt.closest('.dd-menu-portal');
+      const dd=portal?portal._ownerDD:opt.closest('.dd');
+      if(!dd)return;
+      dd.dataset.value=opt.dataset.value;
+      const lbl=dd.querySelector('.dd-label');
+      if(lbl)lbl.textContent=opt.textContent;
+      const pillEl=dd.querySelector('.dd-btn .pill');
+      if(pillEl&&opt.dataset.pillclass){
+        pillEl.className='pill '+opt.dataset.pillclass;
+        pillEl.textContent=opt.textContent;
+      }
+      dd.querySelectorAll('.dd-opt').forEach(o=>o.classList.toggle('sel',o.dataset.value===opt.dataset.value));
+      dd.classList.remove('open');
+      closeStatusPortal();
+      const handler=dd.dataset.onchange;
+      if(handler&&typeof window[handler]==='function')window[handler](dd);
+      return;
+    }
+    document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'));
+    closeStatusPortal();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'));closeStatusPortal();}
+  });
+  document.addEventListener('scroll',function(){closeStatusPortal();document.querySelectorAll('.dd-pill.open').forEach(d=>d.classList.remove('open'));},true);
+
+  /* dd-pill menus live inside overflow-x:auto table wrappers (which also clip vertically —
+     a CSS quirk) and inside a fixed-height page. Rather than trust position:fixed to escape
+     every ancestor's stacking/clipping context, clone the menu onto <body> itself while open —
+     this is fully immune to any ancestor overflow/transform/z-index. */
+  let _statusPortal=null;
+  function openStatusPortal(dd){
+    closeStatusPortal();
+    const srcMenu=dd.querySelector('.dd-menu'),btn=dd.querySelector('.dd-btn');
+    const clone=srcMenu.cloneNode(true);
+    clone.classList.add('dd-menu-portal');
+    clone._ownerDD=dd;
+    const r=btn.getBoundingClientRect();
+    clone.style.position='fixed';
+    clone.style.top=(r.bottom+6)+'px';
+    clone.style.left=r.left+'px';
+    clone.style.minWidth=Math.max(r.width,132)+'px';
+    clone.style.opacity='1';
+    clone.style.pointerEvents='auto';
+    clone.style.transform='none';
+    clone.style.zIndex='500';
+    document.body.appendChild(clone);
+    _statusPortal=clone;
+  }
+  function closeStatusPortal(){
+    if(_statusPortal){_statusPortal.remove();_statusPortal=null;}
+  }
+
+  function filterProjects(){
+    const q=(document.getElementById('pq').value||'').toLowerCase();
+    const sec=ddValue('dd-psec').toLowerCase(),country=ddValue('dd-pcountry').toLowerCase(),funder=ddValue('dd-pfunder').toLowerCase();
+    document.querySelectorAll('#ptable tbody tr').forEach(tr=>{
+      const c=tr.children;
+      const txt=tr.textContent.toLowerCase();
+      const sectorTxt=c[1].textContent.toLowerCase(),countryTxt=c[2].textContent.toLowerCase(),funderTxt=c[3].textContent.toLowerCase();
+      const match=txt.includes(q)&&(!sec||sectorTxt.includes(sec))&&(!country||countryTxt.includes(country))&&(!funder||funderTxt.includes(funder));
+      tr.style.display=match?'':'none';
+    });
+  }
+  function filterNews(){
+    const q=(document.getElementById('nq').value||'').toLowerCase(),st=ddValue('dd-nstatus').toLowerCase();
+    document.querySelectorAll('#ntable tbody tr').forEach(tr=>{
+      const txt=tr.textContent.toLowerCase();
+      tr.style.display=(txt.includes(q)&&(!st||txt.includes(st)))?'':'none';
+    });
+  }
+</script>
+</body>
+</html>
